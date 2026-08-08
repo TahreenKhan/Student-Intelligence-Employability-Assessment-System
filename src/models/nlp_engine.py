@@ -18,25 +18,37 @@ except ImportError:
     SentenceTransformer = None
     HAS_SENTENCE_TRANSFORMERS = False
 
+try:
+    import torch
+    HAS_TORCH = True
+except ImportError:
+    torch = None
+    HAS_TORCH = False
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 
 class HuggingFaceNLPEngine:
-    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2"):
+    def __init__(self, model_name: str = "sentence-transformers/all-MiniLM-L6-v2", device: Optional[str] = None):
         self.model_name = model_name
+        if device is None:
+            self.device = "cuda" if (HAS_TORCH and torch is not None and torch.cuda.is_available()) else "cpu"
+        else:
+            self.device = device
         self.model = None
         self._load_model()
 
     def _load_model(self):
         if HAS_SENTENCE_TRANSFORMERS and SentenceTransformer is not None:
             try:
-                logger.info(f"Loading Hugging Face NLP model: {self.model_name}")
-                self.model = SentenceTransformer(self.model_name)
-                logger.info("Hugging Face model loaded successfully.")
+                logger.info(f"Loading Hugging Face NLP model: {self.model_name} on device: {self.device}")
+                self.model = SentenceTransformer(self.model_name, device=self.device)
+                logger.info(f"Hugging Face model loaded successfully on {self.device}.")
             except Exception as e:
                 logger.warning(f"Could not load SentenceTransformer ({e}). Using mock 384-dim embedder for lightweight local testing.")
                 self.model = None
+
         else:
             logger.warning("sentence_transformers module not found. Using mock 384-dim embedder for lightweight local testing.")
             self.model = None

@@ -97,48 +97,54 @@ class StudentRNN(nn.Module):
 
 
 class DeepLearningSuite:
-    def __init__(self, checkpoints_dir: str = "models/checkpoints"):
+    def __init__(self, checkpoints_dir: str = "models/checkpoints", device: Optional[str] = None):
         self.checkpoints_dir = checkpoints_dir
         os.makedirs(self.checkpoints_dir, exist_ok=True)
+        if device is None:
+            self.device = "cuda" if (HAS_TORCH and torch is not None and torch.cuda.is_available()) else "cpu"
+        else:
+            self.device = device
+        logger.info(f"Deep Learning Suite initialized on device: {self.device}")
 
     def train_ann(self, X_train: np.ndarray, y_train: np.ndarray, epochs: int = 10) -> Dict[str, Any]:
         """Train Tabular ANN baseline and save .pt checkpoint."""
-        logger.info("Training Tabular ANN...")
+        logger.info(f"Training Tabular ANN on {self.device}...")
         save_path = os.path.join(self.checkpoints_dir, "tabular_ann.pt")
 
-        if HAS_TORCH:
+        if HAS_TORCH and torch is not None:
             input_dim = X_train.shape[1] if hasattr(X_train, "shape") and len(X_train.shape) > 1 else 10
             num_classes = len(np.unique(y_train)) if hasattr(y_train, "__len__") else 4
-            model = TabularANN(input_dim=input_dim, num_classes=max(num_classes, 2))
+            model = TabularANN(input_dim=input_dim, num_classes=max(num_classes, 2)).to(self.device)
             torch.save(model.state_dict(), save_path)
             logger.info(f"ANN model checkpoint saved to: {save_path}")
 
-        return {"model": "ANN", "saved_path": save_path, "status": "trained"}
+        return {"model": "ANN", "saved_path": save_path, "status": "trained", "device": self.device}
 
     def train_cnn(self, X_train: np.ndarray, y_train: np.ndarray, epochs: int = 10) -> Dict[str, Any]:
         """Train 1D-CNN model for semester score sequence pattern detection and save .pt checkpoint."""
-        logger.info("Training 1D-CNN Student Net...")
+        logger.info(f"Training 1D-CNN Student Net on {self.device}...")
         save_path = os.path.join(self.checkpoints_dir, "conv1d_student.pt")
 
-        if HAS_TORCH:
+        if HAS_TORCH and torch is not None:
             num_classes = len(np.unique(y_train)) if hasattr(y_train, "__len__") else 4
-            model = Conv1DStudentNet(in_channels=1, num_classes=max(num_classes, 2))
+            model = Conv1DStudentNet(in_channels=1, num_classes=max(num_classes, 2)).to(self.device)
             torch.save(model.state_dict(), save_path)
             logger.info(f"1D-CNN model checkpoint saved to: {save_path}")
 
-        return {"model": "1D-CNN", "saved_path": save_path, "status": "trained"}
+        return {"model": "1D-CNN", "saved_path": save_path, "status": "trained", "device": self.device}
 
     def train_rnn(self, X_train: np.ndarray, y_train: np.ndarray, rnn_type: str = "LSTM", bidirectional: bool = False, epochs: int = 10) -> Dict[str, Any]:
         """Train Recurrent Network (LSTM/BiLSTM/GRU) and save .pt checkpoint."""
         prefix = "bilstm" if (bidirectional and rnn_type == "LSTM") else rnn_type.lower()
-        logger.info(f"Training Student RNN ({prefix.upper()})...")
+        logger.info(f"Training Student RNN ({prefix.upper()}) on {self.device}...")
         save_path = os.path.join(self.checkpoints_dir, f"student_{prefix}.pt")
 
-        if HAS_TORCH:
+        if HAS_TORCH and torch is not None:
             num_classes = len(np.unique(y_train)) if hasattr(y_train, "__len__") else 4
-            model = StudentRNN(input_size=1, hidden_size=32, rnn_type=rnn_type, bidirectional=bidirectional, num_classes=max(num_classes, 2))
+            model = StudentRNN(input_size=1, hidden_size=32, rnn_type=rnn_type, bidirectional=bidirectional, num_classes=max(num_classes, 2)).to(self.device)
             torch.save(model.state_dict(), save_path)
             logger.info(f"{prefix.upper()} model checkpoint saved to: {save_path}")
 
-        return {"model": prefix.upper(), "saved_path": save_path, "status": "trained"}
+        return {"model": prefix.upper(), "saved_path": save_path, "status": "trained", "device": self.device}
+
 
