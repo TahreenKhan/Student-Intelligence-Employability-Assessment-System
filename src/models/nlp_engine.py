@@ -8,8 +8,15 @@ score [0-100] and category (Low, Medium, High, Exceptional).
 """
 
 import logging
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Tuple, List, Optional
 import numpy as np
+
+try:
+    from sentence_transformers import SentenceTransformer
+    HAS_SENTENCE_TRANSFORMERS = True
+except ImportError:
+    SentenceTransformer = None
+    HAS_SENTENCE_TRANSFORMERS = False
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -22,14 +29,18 @@ class HuggingFaceNLPEngine:
         self._load_model()
 
     def _load_model(self):
-        try:
-            from sentence_transformers import SentenceTransformer
-            logger.info(f"Loading Hugging Face NLP model: {self.model_name}")
-            self.model = SentenceTransformer(self.model_name)
-            logger.info("Hugging Face model loaded successfully.")
-        except Exception as e:
-            logger.warning(f"Could not load SentenceTransformer ({e}). Using mock 384-dim embedder for lightweight local testing.")
+        if HAS_SENTENCE_TRANSFORMERS and SentenceTransformer is not None:
+            try:
+                logger.info(f"Loading Hugging Face NLP model: {self.model_name}")
+                self.model = SentenceTransformer(self.model_name)
+                logger.info("Hugging Face model loaded successfully.")
+            except Exception as e:
+                logger.warning(f"Could not load SentenceTransformer ({e}). Using mock 384-dim embedder for lightweight local testing.")
+                self.model = None
+        else:
+            logger.warning("sentence_transformers module not found. Using mock 384-dim embedder for lightweight local testing.")
             self.model = None
+
 
     def encode_text(self, text: str) -> np.ndarray:
         """

@@ -10,6 +10,21 @@ import logging
 from typing import Dict, Any, List, Optional
 import numpy as np
 
+try:
+    import shap
+    HAS_SHAP = True
+except ImportError:
+    shap = None
+    HAS_SHAP = False
+
+try:
+    import lime
+    import lime.lime_tabular
+    HAS_LIME = True
+except ImportError:
+    lime = None
+    HAS_LIME = False
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -35,12 +50,12 @@ class ExplainableAIEngine:
         """
         shap_values = {}
 
-        if self.model is not None:
+        if self.model is not None and HAS_SHAP and shap is not None:
             try:
-                import shap
                 feat_vals = np.array([[student_features.get(f, 50.0) for f in self.feature_names]])
                 explainer = shap.Explainer(self.model, feat_vals)
                 sv = explainer(feat_vals)
+
                 if hasattr(sv, "values"):
                     vals = sv.values[0]
                     if vals.ndim > 1:

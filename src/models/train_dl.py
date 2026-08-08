@@ -24,13 +24,16 @@ try:
     import torch.optim as optim
     HAS_TORCH = True
 except ImportError:
+    torch = None
     HAS_TORCH = False
     logger.warning("PyTorch not installed in active environment. Deep learning modules will run in simulation mode.")
+    class nn:
+        class Module:
+            pass
 
+# 1. Multi-Layer ANN
+class TabularANN(nn.Module):
 
-if HAS_TORCH:
-    # 1. Multi-Layer ANN
-    class TabularANN(nn.Module):
         def __init__(self, input_dim: int, num_classes: int = 4):
             super(TabularANN, self).__init__()
             self.network = nn.Sequential(
