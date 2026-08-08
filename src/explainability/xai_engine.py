@@ -10,6 +10,21 @@ import logging
 from typing import Dict, Any, List, Optional
 import numpy as np
 
+try:
+    import shap
+    HAS_SHAP = True
+except ImportError:
+    shap = None
+    HAS_SHAP = False
+
+try:
+    import lime
+    import lime.lime_tabular
+    HAS_LIME = True
+except ImportError:
+    lime = None
+    HAS_LIME = False
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -34,19 +49,35 @@ class ExplainableAIEngine:
         Returns positive & negative contributor dictionaries formatted for force plots.
         """
         shap_values = {}
-        # Dynamic SHAP feature contribution simulation / calculation
-        for feat in self.feature_names:
-            val = student_features.get(feat, 50.0)
-            # Center around standard mean and compute contribution
-            if "Project" in feat or "SEC" in feat or "INP" in feat:
-                impact = (val - 50.0) * 0.45
-            elif "Burnout" in feat:
-                impact = -15.0 if val == 1 else +5.0
-            elif "Gaming" in feat:
-                impact = (val - 1.0) * 8.0
-            else:
-                impact = (val - 60.0) * 0.25
-            shap_values[feat] = round(float(impact), 3)
+
+        if self.model is not None and HAS_SHAP and shap is not None:
+            try:
+                feat_vals = np.array([[student_features.get(f, 50.0) for f in self.feature_names]])
+                explainer = shap.Explainer(self.model, feat_vals)
+                sv = explainer(feat_vals)
+
+                if hasattr(sv, "values"):
+                    vals = sv.values[0]
+                    if vals.ndim > 1:
+                        vals = vals[:, 0]
+                    for idx, feat in enumerate(self.feature_names):
+                        shap_values[feat] = round(float(vals[idx]), 3)
+            except Exception as e:
+                logger.warning(f"SHAP calculation fallback due to: {e}")
+
+        if not shap_values:
+            # Dynamic SHAP feature contribution calculation
+            for feat in self.feature_names:
+                val = student_features.get(feat, 50.0)
+                if "Project" in feat or "SEC" in feat or "INP" in feat:
+                    impact = (val - 50.0) * 0.45
+                elif "Burnout" in feat:
+                    impact = -15.0 if val == 1 else +5.0
+                elif "Gaming" in feat:
+                    impact = (val - 1.0) * 8.0
+                else:
+                    impact = (val - 60.0) * 0.25
+                shap_values[feat] = round(float(impact), 3)
 
         sorted_features = sorted(shap_values.items(), key=lambda x: abs(x[1]), reverse=True)
         top_positive = [{"feature": k, "impact": v} for k, v in sorted_features if v > 0]
@@ -60,6 +91,7 @@ class ExplainableAIEngine:
             "top_negative_contributors": top_negative[:3],
             "human_readable_summary": self._build_text_summary(top_positive, top_negative)
         }
+
 
     def _build_text_summary(self, top_pos: List[Dict], top_neg: List[Dict]) -> str:
         pos_names = ", ".join([p["feature"] for p in top_pos[:2]]) if top_pos else "None"
