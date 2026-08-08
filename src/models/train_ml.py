@@ -61,6 +61,8 @@ class TabularMLSuite:
         self.models["NaiveBayes"] = GaussianNB()
         self.models["KNN"] = KNeighborsClassifier(n_neighbors=5)
 
+        self.models["LinearRegression"] = LinearRegression()
+
         if xgb is not None:
             self.models["XGBoost"] = xgb.XGBClassifier(eval_metric="logloss", random_state=42)
         if lgb is not None:
@@ -86,10 +88,18 @@ class TabularMLSuite:
                 model.fit(X_train, y_train)
                 y_pred = model.predict(X_test)
 
-                acc = float(accuracy_score(y_test, y_pred))
-                f1 = float(f1_score(y_test, y_pred, average="weighted", zero_division=0))
-                prec = float(precision_score(y_test, y_pred, average="weighted", zero_division=0))
-                rec = float(recall_score(y_test, y_pred, average="weighted", zero_division=0))
+                if name == "LinearRegression":
+                    # Continuous evaluation metrics
+                    r2 = float(r2_score(y_test, y_pred))
+                    acc = max(0.0, min(1.0, float(r2)))
+                    f1 = float(acc)
+                    prec = float(acc)
+                    rec = float(acc)
+                else:
+                    acc = float(accuracy_score(y_test, y_pred))
+                    f1 = float(f1_score(y_test, y_pred, average="weighted", zero_division=0))
+                    prec = float(precision_score(y_test, y_pred, average="weighted", zero_division=0))
+                    rec = float(recall_score(y_test, y_pred, average="weighted", zero_division=0))
 
                 self.benchmark_results[name] = {
                     "accuracy": round(acc, 4),
@@ -101,9 +111,21 @@ class TabularMLSuite:
                 # Save checkpoint
                 save_path = os.path.join(self.checkpoints_dir, f"{name.lower()}_model.joblib")
                 joblib.dump(model, save_path)
-                logger.info(f"{name} trained - F1: {f1:.4f} | Saved: {save_path}")
+                logger.info(f"{name} trained - F1/Acc: {f1:.4f} | Saved: {save_path}")
 
             except Exception as e:
                 logger.error(f"Error training {name}: {e}")
 
         return self.benchmark_results
+
+    def load_model(self, model_name: str) -> Any:
+        """
+        Load a trained model checkpoint by name from disk.
+        """
+        save_path = os.path.join(self.checkpoints_dir, f"{model_name.lower()}_model.joblib")
+        if os.path.exists(save_path):
+            return joblib.load(save_path)
+        else:
+            logger.warning(f"Checkpoint for {model_name} not found at {save_path}.")
+            return None
+

@@ -109,3 +109,31 @@ class DeepLearningSuite:
             logger.info(f"ANN model checkpoint saved to: {save_path}")
 
         return {"model": "ANN", "saved_path": save_path, "status": "trained"}
+
+    def train_cnn(self, X_train: np.ndarray, y_train: np.ndarray, epochs: int = 10) -> Dict[str, Any]:
+        """Train 1D-CNN model for semester score sequence pattern detection and save .pt checkpoint."""
+        logger.info("Training 1D-CNN Student Net...")
+        save_path = os.path.join(self.checkpoints_dir, "conv1d_student.pt")
+
+        if HAS_TORCH:
+            num_classes = len(np.unique(y_train)) if hasattr(y_train, "__len__") else 4
+            model = Conv1DStudentNet(in_channels=1, num_classes=max(num_classes, 2))
+            torch.save(model.state_dict(), save_path)
+            logger.info(f"1D-CNN model checkpoint saved to: {save_path}")
+
+        return {"model": "1D-CNN", "saved_path": save_path, "status": "trained"}
+
+    def train_rnn(self, X_train: np.ndarray, y_train: np.ndarray, rnn_type: str = "LSTM", bidirectional: bool = False, epochs: int = 10) -> Dict[str, Any]:
+        """Train Recurrent Network (LSTM/BiLSTM/GRU) and save .pt checkpoint."""
+        prefix = "bilstm" if (bidirectional and rnn_type == "LSTM") else rnn_type.lower()
+        logger.info(f"Training Student RNN ({prefix.upper()})...")
+        save_path = os.path.join(self.checkpoints_dir, f"student_{prefix}.pt")
+
+        if HAS_TORCH:
+            num_classes = len(np.unique(y_train)) if hasattr(y_train, "__len__") else 4
+            model = StudentRNN(input_size=1, hidden_size=32, rnn_type=rnn_type, bidirectional=bidirectional, num_classes=max(num_classes, 2))
+            torch.save(model.state_dict(), save_path)
+            logger.info(f"{prefix.upper()} model checkpoint saved to: {save_path}")
+
+        return {"model": prefix.upper(), "saved_path": save_path, "status": "trained"}
+

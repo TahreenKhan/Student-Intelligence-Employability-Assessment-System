@@ -82,3 +82,30 @@ class HuggingFaceNLPEngine:
             "embedding_sample": embedding[:5].tolist(),
             "keywords_detected": [kw for kw in technical_keywords if kw in text_lower]
         }
+
+    def encode_batch(self, texts: list[str]) -> np.ndarray:
+        """
+        Convert a list of project descriptions / resumes into a batch of 384-dimensional embeddings.
+        """
+        if not texts:
+            return np.zeros((0, 384), dtype=np.float32)
+
+        if self.model is not None:
+            embeddings = self.model.encode(texts, show_progress_bar=False)
+            return np.array(embeddings, dtype=np.float32)
+        else:
+            return np.vstack([self.encode_text(t) for t in texts])
+
+    def compute_similarity(self, text1: str, text2: str) -> float:
+        """
+        Compute cosine similarity between two project/resume texts using Hugging Face embeddings.
+        """
+        v1 = self.encode_text(text1)
+        v2 = self.encode_text(text2)
+        norm1 = np.linalg.norm(v1)
+        norm2 = np.linalg.norm(v2)
+        if norm1 == 0 or norm2 == 0:
+            return 0.0
+        similarity = float(np.dot(v1, v2) / (norm1 * norm2))
+        return round(max(0.0, min(1.0, similarity)), 4)
+

@@ -91,3 +91,30 @@ def compute_dssi(
             "extracurricular": extra
         }
     }
+
+
+def compute_batch_dssi(student_records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Process a list of student records, compute DSSI scores, and sort by rank descending.
+    """
+    results = []
+    for record in student_records:
+        acad = record.get("acad_score", record.get("Academic_Score", 50.0))
+        proj = record.get("proj_score", record.get("Project_Score", 50.0))
+        intern = record.get("intern_score", record.get("Internship_Score", 50.0))
+        extra = record.get("extra_score", record.get("Extra_Score", 50.0))
+        roll_id = record.get("roll_id", record.get("Roll_ID", "Unknown"))
+        name = record.get("name", record.get("Name", "Student"))
+
+        dssi_res = compute_dssi(acad_score=acad, proj_score=proj, intern_score=intern, extra_score=extra)
+        dssi_res["roll_id"] = roll_id
+        dssi_res["name"] = name
+        results.append(dssi_res)
+
+    # Sort descending by DSSI score
+    results.sort(key=lambda x: x["dssi_score"], reverse=True)
+    for rank, res in enumerate(results, start=1):
+        res["rank"] = rank
+
+    return results
+
