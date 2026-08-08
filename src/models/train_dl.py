@@ -12,7 +12,8 @@ Saves PyTorch weights (.pt) to models/checkpoints/.
 
 import os
 import logging
-from typing import Dict, Any
+from typing import Dict, Any, Optional
+
 import numpy as np
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
