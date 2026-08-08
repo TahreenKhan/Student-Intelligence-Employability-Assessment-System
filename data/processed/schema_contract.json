@@ -1,0 +1,1758 @@
+{
+  "dataset_name": "SIEAS Tier 1 Unified Feature Store",
+  "total_rows": 1207,
+  "total_features": 220,
+  "features": {
+    "Roll ID": {
+      "type": "object",
+      "nullable": false,
+      "description": "Raw/Processed feature Roll ID"
+    },
+    "Enrollment No.": {
+      "type": "object",
+      "nullable": false,
+      "description": "Raw/Processed feature Enrollment No."
+    },
+    "Name of Student": {
+      "type": "object",
+      "nullable": false,
+      "description": "Raw/Processed feature Name of Student"
+    },
+    "DSC_Sem-5_OSY-TH-5-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_OSY-TH-5-DSC_100",
+      "min": 30.75,
+      "max": 96.05,
+      "mean": 74.41244407622204
+    },
+    "DSC_Sem-5_OSY-PR-5-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_OSY-PR-5-DSC_50",
+      "min": 37.64,
+      "max": 50.15,
+      "mean": 43.3976222038111
+    },
+    "DSC_Sem-5_OSY-SLA-5-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_OSY-SLA-5-DSC_25",
+      "min": 18.87,
+      "max": 25.21,
+      "mean": 21.62241922120961
+    },
+    "DSC_Sem-5_STE-TH-5-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_STE-TH-5-DSC_100",
+      "min": 39.46,
+      "max": 96.47,
+      "mean": 76.08425020712511
+    },
+    "DSC_Sem-5_STE-PR-5-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_STE-PR-5-DSC_50",
+      "min": 34.0,
+      "max": 50.32,
+      "mean": 45.536122618061306
+    },
+    "DSC_Sem-5_STE-SLA-5-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-5_STE-SLA-5-DSC_25",
+      "min": 14.0,
+      "max": 25.2,
+      "mean": 22.09843413421707
+    },
+    "AEC_Sem-5_ENDS-PR-5-AEC_75": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_ENDS-PR-5-AEC_75",
+      "min": 60.0,
+      "max": 72.43,
+      "mean": 67.06193869096936
+    },
+    "AEC_Sem-5_SPI-PR-5-AEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_SPI-PR-5-AEC_50",
+      "min": 41.0,
+      "max": 49.41,
+      "mean": 46.203603976801986
+    },
+    "AEC_Sem-5_SPI-SLA-5-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_SPI-SLA-5-AEC_25",
+      "min": 19.8,
+      "max": 25.03,
+      "mean": 22.94666942833471
+    },
+    "INP_Sem-5_IPR-PR-5_200": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature INP_Sem-5_IPR-PR-5_200",
+      "min": 100.0,
+      "max": 198.0,
+      "mean": 113.63380281690141
+    },
+    "AEC_Sem-5_CLS-TH-5-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_CLS-TH-5-AEC_100",
+      "min": 34.04,
+      "max": 98.19,
+      "mean": 75.46357912178955
+    },
+    "AEC_Sem-5_CLS-PR-5-AEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_CLS-PR-5-AEC_50",
+      "min": 40.96,
+      "max": 49.23,
+      "mean": 45.367373653686826
+    },
+    "AEC_Sem-5_Total-5-sem_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_Total-5-sem_850",
+      "min": 0.0,
+      "max": 804.0,
+      "mean": 201.75642087821043
+    },
+    "AEC_Sem-5_out of_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5_out of_850",
+      "min": 100.0,
+      "max": 850.0,
+      "mean": 228.62468931234466
+    },
+    "AEC_Sem-5 Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-5 Result",
+      "min": 0.0,
+      "max": 96.75,
+      "mean": 84.3354315512452
+    },
+    "AEC_S5-Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_S5-Result",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.9955840927920464
+    },
+    "VEC_Sem-4_EES-TH-4-VEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-4_EES-TH-4-VEC_100",
+      "min": 40.0,
+      "max": 88.14,
+      "mean": 70.9661806130903
+    },
+    "VEC_Sem-4_EES-SLA-4-VEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-4_EES-SLA-4-VEC_25",
+      "min": 13.8,
+      "max": 24.25,
+      "mean": 20.629577464788735
+    },
+    "AEC_Sem-4_JPR-TH-4-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-4_JPR-TH-4-AEC_100",
+      "min": 5.0,
+      "max": 93.76,
+      "mean": 63.41854183927092
+    },
+    "AEC_Sem-4_JPR-PR-4-AEC_75": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-4_JPR-PR-4-AEC_75",
+      "min": 14.0,
+      "max": 74.48,
+      "mean": 63.65705053852527
+    },
+    "AEC_Sem-4_JPR-SLA-4-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-4_JPR-SLA-4-AEC_25",
+      "min": 10.0,
+      "max": 24.39,
+      "mean": 21.39483015741508
+    },
+    "DSC_Sem-4_DCC-TH-4-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_DCC-TH-4-DSC_100",
+      "min": 3.0,
+      "max": 86.84,
+      "mean": 54.99496271748137
+    },
+    "DSC_Sem-4_DCC-PR-4-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_DCC-PR-4-DSC_50",
+      "min": 16.0,
+      "max": 44.86,
+      "mean": 40.60967688483844
+    },
+    "DSC_Sem-4_DCC-SLA-4-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_DCC-SLA-4-DSC_25",
+      "min": 14.86,
+      "max": 24.43,
+      "mean": 21.625012427506217
+    },
+    "DSC_Sem-4_MIC-TH-4-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_MIC-TH-4-DSC_100",
+      "min": 5.0,
+      "max": 91.97,
+      "mean": 69.25922120961062
+    },
+    "DSC_Sem-4_MIC-PR-4-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_MIC-PR-4-DSC_50",
+      "min": 13.0,
+      "max": 49.03,
+      "mean": 42.78011599005799
+    },
+    "DSC_Sem-4_MIC-SLA-4-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-4_MIC-SLA-4-DSC_25",
+      "min": 12.0,
+      "max": 24.35,
+      "mean": 21.449884009942007
+    },
+    "AEC_Sem-4_PWP-PR-4-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-4_PWP-PR-4-AEC_100",
+      "min": 23.0,
+      "max": 96.55,
+      "mean": 83.19763877381938
+    },
+    "SEC_Sem-4_UID-PR-4-SEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-4_UID-PR-4-SEC_50",
+      "min": 14.0,
+      "max": 50.55,
+      "mean": 43.73034797017399
+    },
+    "SEC_Sem-4_UID-SLA-4-SEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-4_UID-SLA-4-SEC_25",
+      "min": 12.8,
+      "max": 24.18,
+      "mean": 20.677207953603975
+    },
+    "SEC_Sem-4_Total-Sem-4_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-4_Total-Sem-4_850",
+      "min": 0.0,
+      "max": 772.0,
+      "mean": 189.46893123446563
+    },
+    "SEC_Sem-4_Out of_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-4_Out of_850",
+      "min": 100.0,
+      "max": 850.0,
+      "mean": 228.62468931234466
+    },
+    "SEC_Sem-4 Result_Sem-4 Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-4 Result_Sem-4 Result",
+      "min": 0.0,
+      "max": 91.45,
+      "mean": 75.04103757493054
+    },
+    "SEC_S4-Result_S4-Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_S4-Result_S4-Result",
+      "min": 0.0,
+      "max": 1.08,
+      "mean": 0.957738193869097
+    },
+    "DSC_Sem-3_DSU-TH-3-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DSU-TH-3-DSC_100",
+      "min": 32.0,
+      "max": 100.0,
+      "mean": 85.40270091135046
+    },
+    "DSC_Sem-3_DSU-PR-3-DSC_75": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DSU-PR-3-DSC_75",
+      "min": 30.0,
+      "max": 72.08,
+      "mean": 64.34265948632974
+    },
+    "DSC_Sem-3_DMS-TH-3-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DMS-TH-3-DSC_100",
+      "min": 14.0,
+      "max": 98.15,
+      "mean": 77.15303231151614
+    },
+    "DSC_Sem-3_DMS-PR-3-DSC_75": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DMS-PR-3-DSC_75",
+      "min": 52.0,
+      "max": 70.6,
+      "mean": 63.637589063794536
+    },
+    "DSC_Sem-3_DMS-SLA-3-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DMS-SLA-3-DSC_25",
+      "min": 15.0,
+      "max": 23.38,
+      "mean": 21.05516155758078
+    },
+    "DSC_Sem-3_DTE-TH-3-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DTE-TH-3-DSC_100",
+      "min": 0.0,
+      "max": 95.9,
+      "mean": 68.20481358740679
+    },
+    "DSC_Sem-3_DTE-PR-3-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DTE-PR-3-DSC_50",
+      "min": 20.0,
+      "max": 46.82,
+      "mean": 41.70019055509528
+    },
+    "DSC_Sem-3_DTE-SLA-3-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_DTE-SLA-3-DSC_25",
+      "min": 12.0,
+      "max": 24.17,
+      "mean": 20.982120961060478
+    },
+    "SEC_Sem-3_OOP-TH-3-SEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-3_OOP-TH-3-SEC_100",
+      "min": 14.0,
+      "max": 99.56,
+      "mean": 77.97101905550952
+    },
+    "SEC_Sem-3_OOP-PR-3-SEC_75": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-3_OOP-PR-3-SEC_75",
+      "min": 30.0,
+      "max": 74.71,
+      "mean": 64.93570836785419
+    },
+    "SEC_Sem-3_OOP-SLA-3-SEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-3_OOP-SLA-3-SEC_25",
+      "min": 11.0,
+      "max": 24.4,
+      "mean": 20.82964374482187
+    },
+    "DSC_Sem-3_CGR-PR-3-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_CGR-PR-3-DSC_25",
+      "min": 11.93,
+      "max": 24.0,
+      "mean": 21.36642916321458
+    },
+    "DSC_Sem-3_CGR-SLA-3-DSC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-3_CGR-SLA-3-DSC_25",
+      "min": 12.0,
+      "max": 24.1,
+      "mean": 21.52166528583264
+    },
+    "VEC_Sem-3_EIC-SLA-3-VEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-3_EIC-SLA-3-VEC_50",
+      "min": 33.87,
+      "max": 47.38,
+      "mean": 42.5785584092792
+    },
+    "VEC_Sem-3_Total-Sem-3_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-3_Total-Sem-3_850",
+      "min": 0.0,
+      "max": 803.0,
+      "mean": 199.1333885666943
+    },
+    "VEC_Sem-3_Out of_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-3_Out of_850",
+      "min": 100.0,
+      "max": 850.0,
+      "mean": 228.62468931234466
+    },
+    "VEC_Sem-3 Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-3 Result",
+      "min": 0.0,
+      "max": 96.09,
+      "mean": 81.27885277060285
+    },
+    "VEC_S3-Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S3-Result",
+      "min": 0.0,
+      "max": 1.04,
+      "mean": 0.9959320629660314
+    },
+    "AEC_Sem-2_AMS-TH-2-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_AMS-TH-2-AEC_100",
+      "min": 0.0,
+      "max": 100.0,
+      "mean": 71.59257663628831
+    },
+    "AEC_Sem-2_BEE-TH-2-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_BEE-TH-2-AEC_100",
+      "min": 0.0,
+      "max": 87.07,
+      "mean": 61.653877381938685
+    },
+    "AEC_Sem-2_BEE-PR-2-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_BEE-PR-2-AEC_100",
+      "min": 23.0,
+      "max": 91.09,
+      "mean": 78.18173985086993
+    },
+    "AEC_Sem-2_BEE-SLA-2-AEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_BEE-SLA-2-AEC_50",
+      "min": 20.0,
+      "max": 44.05,
+      "mean": 35.950836785418396
+    },
+    "AEC_Sem-2_PIC-TH-2-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_PIC-TH-2-AEC_100",
+      "min": 0.0,
+      "max": 94.97,
+      "mean": 55.634341342170664
+    },
+    "AEC_Sem-2_PIC-PR-2-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_PIC-PR-2-AEC_100",
+      "min": 21.0,
+      "max": 94.74,
+      "mean": 82.62890637945318
+    },
+    "AEC_Sem-2_PIC-SLA-2-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-2_PIC-SLA-2-AEC_25",
+      "min": 11.68,
+      "max": 25.37,
+      "mean": 19.976628003314
+    },
+    "DSC_Sem-2_BLP-PR-s-DEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-2_BLP-PR-s-DEC_50",
+      "min": 12.0,
+      "max": 43.38,
+      "mean": 36.94393537696769
+    },
+    "SEC_Sem-2_WPD-PR-2-SEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-2_WPD-PR-2-SEC_100",
+      "min": 20.0,
+      "max": 96.61,
+      "mean": 87.07560066280033
+    },
+    "SEC_Sem-2_WPD-SLA-2-SEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-2_WPD-SLA-2-SEC_25",
+      "min": 8.63,
+      "max": 24.31,
+      "mean": 20.124639602319803
+    },
+    "SEC_Sem-2_PCO-PR-2-SEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-2_PCO-PR-2-SEC_50",
+      "min": 12.0,
+      "max": 46.17,
+      "mean": 40.03003314001657
+    },
+    "VEC_Sem-2_SFS-SLA-2-VEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-2_SFS-SLA-2-VEC_50",
+      "min": 22.0,
+      "max": 48.16,
+      "mean": 41.29434962717481
+    },
+    "VEC_Sem-2_Total-2 marks_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-2_Total-2 marks_850",
+      "min": 100.0,
+      "max": 760.0,
+      "mean": 189.6089478044739
+    },
+    "VEC_Sem-2_out of_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-2_out of_850",
+      "min": 100.0,
+      "max": 850.0,
+      "mean": 228.62468931234466
+    },
+    "VEC_Sem-2 Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-2 Result",
+      "min": 18.0,
+      "max": 90.3,
+      "mean": 74.21118036941371
+    },
+    "VEC_S2-Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S2-Result",
+      "min": 0.0,
+      "max": 1.08,
+      "mean": 0.9209776304888152
+    },
+    "AEC_Sem-1_BMS-TH-1-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-1_BMS-TH-1-AEC_100",
+      "min": 26.0,
+      "max": 100.0,
+      "mean": 72.26854183927092
+    },
+    "AEC_Sem-1_BMS-SLA-1-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-1_BMS-SLA-1-AEC_25",
+      "min": 12.0,
+      "max": 22.35,
+      "mean": 18.037431648715824
+    },
+    "DSC_Sem-1_BSC-TH-1-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-1_BSC-TH-1-DSC_100",
+      "min": 25.0,
+      "max": 88.88,
+      "mean": 58.62152444076223
+    },
+    "DSC_Sem-1_BSC-PR-1-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-1_BSC-PR-1-DSC_100",
+      "min": 52.0,
+      "max": 90.56,
+      "mean": 79.9945816072908
+    },
+    "DSC_Sem-1_BSC-SLA-1-DSC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-1_BSC-SLA-1-DSC_50",
+      "min": 20.27,
+      "max": 46.0,
+      "mean": 36.013297431648716
+    },
+    "AEC_Sem-1_ENG-TH-1-AEC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-1_ENG-TH-1-AEC_100",
+      "min": 53.0,
+      "max": 90.27,
+      "mean": 80.07215410107705
+    },
+    "AEC_Sem-1_ENG-PR-1-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-1_ENG-PR-1-AEC_25",
+      "min": 13.61,
+      "max": 24.22,
+      "mean": 20.019544324772163
+    },
+    "AEC_Sem-1_ENG-SLA-1-AEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_Sem-1_ENG-SLA-1-AEC_25",
+      "min": 14.0,
+      "max": 24.42,
+      "mean": 20.650389395194697
+    },
+    "DSC_Sem-1_EGP-PR-1-DSC_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature DSC_Sem-1_EGP-PR-1-DSC_100",
+      "min": 37.85,
+      "max": 97.74,
+      "mean": 75.38920463960233
+    },
+    "SEC_Sem-1_WPC-S1_100": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-1_WPC-S1_100",
+      "min": 64.0,
+      "max": 94.62,
+      "mean": 83.62893951946977
+    },
+    "SEC_Sem-1_ICT-PR-1-SEC_50": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-1_ICT-PR-1-SEC_50",
+      "min": 37.92,
+      "max": 46.17,
+      "mean": 41.984457332228665
+    },
+    "SEC_Sem-1_ICT-SLA-1-SEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_Sem-1_ICT-SLA-1-SEC_25",
+      "min": 18.91,
+      "max": 23.14,
+      "mean": 21.03265948632974
+    },
+    "VEC_Sem-1_YAM-PR-1-VEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-1_YAM-PR-1-VEC_25",
+      "min": 14.93,
+      "max": 23.16,
+      "mean": 20.115318972659487
+    },
+    "VEC_Sem-1_YAM-SLA-1-VEC_25": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-1_YAM-SLA-1-VEC_25",
+      "min": 14.67,
+      "max": 23.15,
+      "mean": 19.79294117647059
+    },
+    "VEC_Sem-1_Total Sem-1_850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-1_Total Sem-1_850",
+      "min": 100.0,
+      "max": 765.0,
+      "mean": 193.10687655343827
+    },
+    "VEC_Sem-1_Total Sem-1_oout of 850": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-1_Total Sem-1_oout of 850",
+      "min": 100.0,
+      "max": 850.0,
+      "mean": 228.62468931234466
+    },
+    "VEC_Sem-1 Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_Sem-1 Result",
+      "min": 52.11764705882353,
+      "max": 91.04,
+      "mean": 76.20148350309469
+    },
+    "VEC_S1-Result": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S1-Result",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.9944656172328086
+    },
+    "Age": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Age",
+      "min": 16.953591112631365,
+      "max": 18.079510261637996,
+      "mean": 17.891287052992798
+    },
+    "Family_size": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Family_size",
+      "min": 1.8315424734422558,
+      "max": 4.173051830831502,
+      "mean": 3.7222899994862457
+    },
+    "Study_time": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Study_time",
+      "min": 0.86,
+      "max": 5.14,
+      "mean": 2.06893951946976
+    },
+    "Social_media_uses_time": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Social_media_uses_time",
+      "min": 0.87,
+      "max": 4.1,
+      "mean": 2.0886412593206294
+    },
+    "Gaming_Time": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Gaming_Time",
+      "min": 0.86,
+      "max": 4.02,
+      "mean": 1.2005882352941177
+    },
+    "Travel_time": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Travel_time",
+      "min": 0.91,
+      "max": 3.08,
+      "mean": 2.023860811930406
+    },
+    "Other_Activities": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Other_Activities",
+      "min": 0.81053806109777,
+      "max": 4.12383348611351,
+      "mean": 1.919182509865517
+    },
+    "Free_Time": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Free_Time",
+      "min": 0.81,
+      "max": 4.18,
+      "mean": 1.9317481358740678
+    },
+    "Sleep Duration": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Sleep Duration",
+      "min": 6.76,
+      "max": 7.32,
+      "mean": 7.001209610604804
+    },
+    "Availability of Resources": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Availability of Resources",
+      "min": 64.76879354062858,
+      "max": 65.25549621810718,
+      "mean": 64.99739336572465
+    },
+    "AEC_S5-G_B": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_S5-G_B",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.020323115161557583
+    },
+    "AEC_S5-G_KT": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature AEC_S5-G_KT",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005700082850041426
+    },
+    "SEC_S4-G_B": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_S4-G_B",
+      "min": 0.0,
+      "max": 1.1,
+      "mean": 0.3463048881524441
+    },
+    "SEC_S4-G_F": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_S4-G_F",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.032004971002485505
+    },
+    "SEC_S4-G_KT": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SEC_S4-G_KT",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.01779618889809445
+    },
+    "VEC_S3=G_B": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S3=G_B",
+      "min": 0.0,
+      "max": 1.08,
+      "mean": 0.1512178956089478
+    },
+    "VEC_S3=G_C": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S3=G_C",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005724937862468932
+    },
+    "VEC_S3=G_F": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S3=G_F",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00551781275890638
+    },
+    "VEC_S3=G_KT": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S3=G_KT",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.0021789560894780445
+    },
+    "VEC_S2-G_B": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S2-G_B",
+      "min": 0.0,
+      "max": 1.12,
+      "mean": 0.37763048881524436
+    },
+    "VEC_S2-G_C": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S2-G_C",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.030281690140845075
+    },
+    "VEC_S2-G_F": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S2-G_F",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.006868268434134218
+    },
+    "VEC_S2-G_KT": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S2-G_KT",
+      "min": 0.0,
+      "max": 1.05,
+      "mean": 0.07327257663628832
+    },
+    "VEC_S1-G_B": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S1-G_B",
+      "min": 0.0,
+      "max": 1.09,
+      "mean": 0.3627506213753107
+    },
+    "VEC_S1-G_C": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S1-G_C",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.011416735708367855
+    },
+    "VEC_S1-G_KT": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature VEC_S1-G_KT",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.009925434962717482
+    },
+    "Gender_Male": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Gender_Male",
+      "min": -0.11943520717502536,
+      "max": 1.1183895027333854,
+      "mean": 0.6522176910174948
+    },
+    "SSC_Per_0.808": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.808",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.011491300745650374
+    },
+    "SSC_Per_0.812": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.812",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.009942004971002486
+    },
+    "SSC_Per_0.82": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.82",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.004009942004971003
+    },
+    "SSC_Per_0.822": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.822",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00323943661971831
+    },
+    "SSC_Per_0.824": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.824",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007497928748964375
+    },
+    "SSC_Per_0.85": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.85",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.008997514498757249
+    },
+    "SSC_Per_0.852": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.852",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.003222866611433306
+    },
+    "SSC_Per_0.854": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.854",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00643744821872411
+    },
+    "SSC_Per_0.856": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.856",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005658657829328915
+    },
+    "SSC_Per_0.86": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.86",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.010662800331400166
+    },
+    "SSC_Per_0.888": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.888",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.0065865782932891465
+    },
+    "SSC_Per_0.9": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.9",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00487986743993372
+    },
+    "SSC_Per_0.906": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.906",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.008135874067937034
+    },
+    "SSC_Per_0.926": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.926",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.009884009942004971
+    },
+    "SSC_Per_0.936": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.936",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.0056006628003314
+    },
+    "SSC_Per_0.944": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.944",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005070422535211268
+    },
+    "SSC_Per_0.964": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_0.964",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.009859154929577467
+    },
+    "SSC_Per_57.7": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_57.7",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.002419221209610605
+    },
+    "SSC_Per_70.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_70.4",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007970173985086993
+    },
+    "SSC_Per_71": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_71",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007423363711681856
+    },
+    "SSC_Per_73.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_73.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.007257663628831816
+    },
+    "SSC_Per_75.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_75.2",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.007970173985086993
+    },
+    "SSC_Per_76": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_76",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.013222866611433307
+    },
+    "SSC_Per_78": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_78",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.013993371996685999
+    },
+    "SSC_Per_78.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_78.8",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.003115161557580779
+    },
+    "SSC_Per_80": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.020356255178127586
+    },
+    "SSC_Per_80.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80.2",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.004009942004971003
+    },
+    "SSC_Per_80.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.006437448218724109
+    },
+    "SSC_Per_80.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80.6",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.006603148301574152
+    },
+    "SSC_Per_80.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80.8",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.027613918806959403
+    },
+    "SSC_Per_80.81": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_80.81",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.011532725766362883
+    },
+    "SSC_Per_81": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006462303231151617
+    },
+    "SSC_Per_81.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.012584921292460647
+    },
+    "SSC_Per_81.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81.4",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007323943661971831
+    },
+    "SSC_Per_81.41": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81.41",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.006354598177299089
+    },
+    "SSC_Per_81.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81.6",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005625517812758906
+    },
+    "SSC_Per_81.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006528583264291633
+    },
+    "SSC_Per_82": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_82",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.012891466445733225
+    },
+    "SSC_Per_82.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_82.6",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.005650372825186413
+    },
+    "SSC_Per_82.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_82.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.012974316487158244
+    },
+    "SSC_Per_83": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_83",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.018036454018227007
+    },
+    "SSC_Per_83.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_83.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.013893951946975973
+    },
+    "SSC_Per_83.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_83.4",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.011524440762220381
+    },
+    "SSC_Per_83.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_83.8",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00487986743993372
+    },
+    "SSC_Per_84": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_84",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.014117647058823532
+    },
+    "SSC_Per_84.12": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_84.12",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.008160729080364542
+    },
+    "SSC_Per_84.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_84.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006396023198011599
+    },
+    "SSC_Per_84.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_84.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00487986743993372
+    },
+    "SSC_Per_85": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_85",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.029171499585749792
+    },
+    "SSC_Per_85.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_85.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00899751449875725
+    },
+    "SSC_Per_85.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_85.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.00663628831814416
+    },
+    "SSC_Per_85.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_85.6",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.008144159072079538
+    },
+    "SSC_Per_85.66": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_85.66",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00663628831814416
+    },
+    "SSC_Per_86": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.022601491300745652
+    },
+    "SSC_Per_86.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86.2",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.023852526926263464
+    },
+    "SSC_Per_86.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86.4",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00967688483844242
+    },
+    "SSC_Per_86.5": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86.5",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006346313173156586
+    },
+    "SSC_Per_86.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86.6",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.011524440762220381
+    },
+    "SSC_Per_86.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_86.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.014540182270091136
+    },
+    "SSC_Per_87": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00987572493786247
+    },
+    "SSC_Per_87.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87.2",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.004813587406793703
+    },
+    "SSC_Per_87.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.0047970173985087
+    },
+    "SSC_Per_87.47": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87.47",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007415078707539353
+    },
+    "SSC_Per_87.6": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87.6",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.005898922949461476
+    },
+    "SSC_Per_87.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_87.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.0056172328086164045
+    },
+    "SSC_Per_88": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_88",
+      "min": 0.0,
+      "max": 1.03,
+      "mean": 0.02242750621375311
+    },
+    "SSC_Per_88.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_88.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.004755592377796189
+    },
+    "SSC_Per_89": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_89",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.0056420878210439104
+    },
+    "SSC_Per_89.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_89.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.009005799502899751
+    },
+    "SSC_Per_89.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_89.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.007323943661971831
+    },
+    "SSC_Per_90": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_90",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005633802816901409
+    },
+    "SSC_Per_90.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_90.4",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.005865782932891466
+    },
+    "SSC_Per_91.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_91.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.006329743164871583
+    },
+    "SSC_Per_91.8": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_91.8",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.008003314001657
+    },
+    "SSC_Per_92": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_92",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00975973487986744
+    },
+    "SSC_Per_92.2": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_92.2",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006429163214581607
+    },
+    "SSC_Per_93.4": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_93.4",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.008276719138359569
+    },
+    "SSC_Per_93.5": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_93.5",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007448218724109362
+    },
+    "SSC_Per_94": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_94",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.00663628831814416
+    },
+    "SSC_Per_95": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_95",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.006528583264291632
+    },
+    "SSC_Per_81:80": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature SSC_Per_81:80",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.004043082021541011
+    },
+    "HSC_Per_0.456": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_0.456",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.00984258492129246
+    },
+    "HSC_Per_44": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_44",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.003272576636288318
+    },
+    "HSC_Per_52": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_52",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.005865782932891467
+    },
+    "HSC_Per_88": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_88",
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.0031648715824357915
+    },
+    "HSC_Per_-": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_-",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.03506213753106876
+    },
+    "HSC_Per_--": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_--",
+      "min": 0.0,
+      "max": 1.02,
+      "mean": 0.014067937033968518
+    },
+    "HSC_Per_.": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_.",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.007232808616404309
+    },
+    "HSC_Per_No": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature HSC_Per_No",
+      "min": 0.0,
+      "max": 1.01,
+      "mean": 0.0056835128417564214
+    },
+    "Fjob_Other": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Fjob_Other",
+      "min": -0.07427848576302186,
+      "max": 1.0611978139042286,
+      "mean": 0.09630376476609231
+    },
+    "Fjob_Private Job": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Fjob_Private Job",
+      "min": -0.12053983090447448,
+      "max": 1.128577825295285,
+      "mean": 0.24416115784301434
+    },
+    "Fjob_Self Employed/Business": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Fjob_Self Employed/Business",
+      "min": -0.08363236961528597,
+      "max": 1.0623523410377482,
+      "mean": 0.15119754878017325
+    },
+    "Mjob_Homemaker": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Mjob_Homemaker",
+      "min": -0.11020121725578297,
+      "max": 1.0869597492137915,
+      "mean": 0.44430678006705
+    },
+    "Mjob_Private Job": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Mjob_Private Job",
+      "min": -0.06237463229370736,
+      "max": 1.0468389158560638,
+      "mean": 0.07589149890770755
+    },
+    "Mjob_Self Employed/Business": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Raw/Processed feature Mjob_Self Employed/Business",
+      "min": -0.05275673785088436,
+      "max": 1.0339632194585855,
+      "mean": 0.040325483712400315
+    },
+    "Study_to_Gaming_Ratio": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Ratio of daily study hours to gaming hours + 0.1 (SRS Metric)",
+      "min": 0.2337470931089262,
+      "max": 4.629496176065559,
+      "mean": 1.7267019332286113
+    },
+    "Burnout_Risk": {
+      "type": "int64",
+      "nullable": false,
+      "description": "Binary flag (1 if Travel_time > 3 and Sleep Duration < 6, else 0)",
+      "min": 0.0,
+      "max": 0.0,
+      "mean": 0.0
+    },
+    "DSC_Avg": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Discipline Specific Core (OSY, STE, DSU, etc.) average percentage [0-100]",
+      "min": 51.89,
+      "max": 92.36,
+      "mean": 79.66427506213753
+    },
+    "AEC_Avg": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Ability Enhancement Course average percentage [0-100]",
+      "min": 42.5,
+      "max": 82.2,
+      "mean": 70.94256835128417
+    },
+    "SEC_Avg": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Skill Enhancement Course average percentage [0-100]",
+      "min": 38.1,
+      "max": 74.92,
+      "mean": 65.90781275890636
+    },
+    "VEC_Avg": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Value Education Course average percentage [0-100]",
+      "min": 56.87,
+      "max": 73.74,
+      "mean": 68.90238608119303
+    },
+    "INP_Avg": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Industry Internship & Capstone Project average percentage [0-100]",
+      "min": 65.5,
+      "max": 100.0,
+      "mean": 90.48626346313175
+    },
+    "Practical_Score": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Combined practical competency score (SEC_Avg + INP_Avg) / 2",
+      "min": 57.6,
+      "max": 86.65,
+      "mean": 78.19529411764707
+    },
+    "Academic_Score": {
+      "type": "float64",
+      "nullable": false,
+      "description": "Combined academic score (0.4*DSC_Avg + 0.3*AEC_Avg + 0.3*VEC_Avg)",
+      "min": 51.29,
+      "max": 83.61,
+      "mean": 73.83617232808618
+    }
+  }
+}

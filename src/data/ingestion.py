@@ -2,8 +2,9 @@
 Module: src/data/ingestion.py
 Task 1.1: Multi-Format Data Ingestion (Developer 1)
 
-Handles loading structured data (.xlsx with multi-level headers, .csv, .json)
-and unstructured data (PDF resumes).
+Handles loading structured student datasets (.xlsx with multi-level headers, .csv, .json)
+and unstructured practical data (PDF resumes). Includes robust column normalization
+and schema validation.
 """
 
 import os
@@ -16,9 +17,38 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+STANDARD_COLUMN_MAPPINGS = {
+    "name of student": "Name of Student",
+    "roll id": "Roll ID",
+    "enrollment no.": "Enrollment No.",
+    "enrollment no": "Enrollment No.",
+    "batch": "Batch",
+    "gender": "Gender",
+    "age": "Age",
+    "region": "Region",
+    "nationality": "Nationality",
+    "ssc_per": "SSC_Per",
+    "hsc_per": "HSC_Per",
+    "fjob": "Fjob",
+    "mjob": "Mjob",
+    "family_size": "Family_size",
+    "study_time": "Study_time",
+    "social_media_uses_time": "Social_media_uses_time",
+    "gaming_time": "Gaming_Time",
+    "travel_time": "Travel_time",
+    "other_activities": "Other_Activities",
+    "free_time": "Free_Time",
+    "sleep duration": "Sleep Duration",
+    "avilability of resources": "Availability of Resources",
+    "availability of resources": "Availability of Resources",
+    "student interest": "Student Interest",
+}
+
+
 def flatten_multiindex_columns(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Flatten MultiIndex columns into clean single strings if multi-header Excel was loaded.
+    Flatten MultiIndex columns into clean strings and standardize column names.
+    Handles 4-level header Excel format from SRS data (1).xlsx.
     """
     if isinstance(df.columns, pd.MultiIndex):
         new_cols = []
@@ -27,21 +57,43 @@ def flatten_multiindex_columns(df: pd.DataFrame) -> pd.DataFrame:
                 str(c).strip() for c in col_tuple
                 if str(c).strip() and not str(c).startswith("Unnamed") and not str(c).startswith("level_")
             ]
-            new_cols.append("_".join(valid_parts) if valid_parts else str(col_tuple[-1]))
+            if not valid_parts:
+                new_cols.append(str(col_tuple[-1]).strip())
+            elif len(valid_parts) == 1:
+                new_cols.append(valid_parts[0])
+            else:
+                # If last part is an identity / demographic attribute name (e.g. Roll ID, Study_time)
+                last_part_clean = valid_parts[-1].strip().lower()
+                if last_part_clean in STANDARD_COLUMN_MAPPINGS:
+                    new_cols.append(STANDARD_COLUMN_MAPPINGS[last_part_clean])
+                else:
+                    new_cols.append("_".join(valid_parts))
         df.columns = new_cols
+
+    # Standardize column aliases if prefixed (e.g. Academic Data_Study_time -> Study_time)
+    alias_map = {}
+    for col in df.columns:
+        col_str = str(col).strip()
+        for key, std_name in STANDARD_COLUMN_MAPPINGS.items():
+            if std_name not in df.columns and col_str.lower().endswith(key):
+                alias_map[col] = std_name
+                break
+    if alias_map:
+        df = df.rename(columns=alias_map)
+
     return df
 
 
 def load_student_data(file_path: str, header_levels: Union[int, List[int]] = [0, 1, 2, 3]) -> pd.DataFrame:
     """
-    Load student dataset from Excel (.xlsx), CSV (.csv), or JSON (.json).
+    Load student dataset from Excel (.xlsx/.xls), CSV (.csv), or JSON (.json).
 
     Parameters:
         file_path (str): Absolute or relative path to the dataset file.
         header_levels (Union[int, List[int]]): Header levels to parse for Excel files.
 
     Returns:
-        pd.DataFrame: Loaded student dataset DataFrame with flattened column names.
+        pd.DataFrame: Loaded student dataset DataFrame with normalized column names.
     """
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Data file not found at: {file_path}")
@@ -51,12 +103,11 @@ def load_student_data(file_path: str, header_levels: Union[int, List[int]] = [0,
 
     if ext in [".xlsx", ".xls"]:
         try:
-            # Try multi-level header first as specified in SRS for Docs/data (1).xlsx
             df = pd.read_excel(file_path, header=header_levels)
             df = flatten_multiindex_columns(df)
-        except Exception:
-            logger.warning("Multi-header read failed, falling back to default single header.")
-            df = pd.read_excel(file_path)
+        except Exception as e:
+            logger.warning(f"Multi-header read failed ({e}), falling back to single header read.")
+            df = pd.read_excel(file_path, header=0)
     elif ext == ".csv":
         df = pd.read_csv(file_path)
     elif ext == ".json":
@@ -90,7 +141,7 @@ def extract_pdf_resume_text(pdf_path: str) -> str:
             if text:
                 text_content.append(text)
     except Exception as e:
-        logger.warning(f"Error reading PDF with pypdf: {e}. Attempting basic fallback.")
+        logger.warning(f"Error reading PDF with pypdf: {e}. Attempting basic fallback with pdfplumber.")
         try:
             import pdfplumber
             with pdfplumber.open(pdf_path) as pdf:
@@ -107,7 +158,14 @@ def extract_pdf_resume_text(pdf_path: str) -> str:
 
 def validate_schema(df: pd.DataFrame, expected_columns: Optional[List[str]] = None) -> bool:
     """
-    Validate that required 113 columns or essential demographic/academic columns exist.
+    Validate that essential student data columns are present in the DataFrame.
+
+    Parameters:
+        df (pd.DataFrame): DataFrame to check.
+        expected_columns (Optional[List[str]]): List of required column names.
+
+    Returns:
+        bool: True if validation passes, False otherwise.
     """
     if expected_columns is None:
         expected_columns = [
@@ -117,10 +175,17 @@ def validate_schema(df: pd.DataFrame, expected_columns: Optional[List[str]] = No
             "Sleep Duration",
         ]
 
-    flattened_cols = [str(col).strip() for col in df.columns]
-    missing = [col for col in expected_columns if not any(col.lower() in fc.lower() for fc in flattened_cols)]
+    flattened_cols = [str(col).strip().lower() for col in df.columns]
+    missing = []
+    for col in expected_columns:
+        target = col.strip().lower()
+        if not any(target in fc for fc in flattened_cols):
+            missing.append(col)
 
     if missing:
         logger.warning(f"Schema check warning: Missing essential columns: {missing}")
         return False
+
+    logger.info("Schema validation passed successfully.")
     return True
+
