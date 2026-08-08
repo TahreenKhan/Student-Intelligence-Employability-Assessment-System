@@ -1,0 +1,74 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+venv/
+.venv/
+env/
+.env
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints
+
+# Model weights and large binaries (ignore heavy artifacts, track placeholder .gitkeep)
+models/checkpoints/*.joblib
+models/checkpoints/*.pt
+models/checkpoints/*.pkl
+models/checkpoints/*.onnx
+!models/checkpoints/.gitkeep
+
+# Data files (keep sample/stub data, ignore raw confidential dumps)
+data/processed/*.parquet
+data/processed/*.csv
+data/synthetic/*.parquet
+data/synthetic/*.csv
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/synthetic/.gitkeep
+
+# Environment variables & secrets
+.env
+.env.local
+.env.*.local
+
+# IDEs & editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+
+# Logs
+logs/
+*.log

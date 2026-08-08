@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIEAS - AI-Driven Holistic Student Performance & Shortlisting System</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div class="brand-info">
+          <h2>SIEAS AI</h2>
+          <span class="version-badge">v1.3.0 Hybrid</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="tab-leaderboard">
+          <i class="fa-solid fa-trophy"></i>
+          <span>Deserving Leaderboard</span>
+        </button>
+        <button class="nav-item" data-tab="tab-predict">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Live AI Predictor</span>
+        </button>
+        <button class="nav-item" data-tab="tab-benchmark">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>14-Model Benchmarks</span>
+        </button>
+        <button class="nav-item" data-tab="tab-xai">
+          <i class="fa-solid fa-brain"></i>
+          <span>XAI & Recommendations</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-indicator">
+          <span class="pulse-dot"></span>
+          <span>FastAPI Service Online</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <h1 id="page-title">Deserving Student Leaderboard</h1>
+          <p class="subtitle">Fair 360° student evaluation honoring practical development and academic rigor.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-secondary" onclick="fetchLeaderboard()">
+            <i class="fa-solid fa-rotate"></i> Refresh Data
+          </button>
+          <label class="btn btn-primary" for="file-upload">
+            <i class="fa-solid fa-file-excel"></i> Batch Upload
+            <input type="file" id="file-upload" accept=".xlsx,.csv" style="display: none;" onchange="handleFileUpload(event)">
+          </label>
+        </div>
+      </header>
+
+      <!-- TAB 1: LEADERBOARD -->
+      <section id="tab-leaderboard" class="tab-pane active">
+        <!-- Metric Summary Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="card-icon icon-gem">
+              <i class="fa-solid fa-gem"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Practical Gems (Tier-2)</span>
+              <h3 id="stat-tier2">1</h3>
+              <p class="desc">High Practical + Moderate Exam Marks</p>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="card-icon icon-star">
+              <i class="fa-solid fa-star"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Deserving Stars (Tier-1)</span>
+              <h3 id="stat-tier1">1</h3>
+              <p class="desc">High Practical + High Academics</p>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <div class="card-icon icon-total">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Total Evaluated</span>
+              <h3 id="stat-total">4</h3>
+              <p class="desc">360° Composite Scored</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leaderboard Table Card -->
+        <div class="content-card">
+          <div class="card-header">
+            <h3>DSSI Shortlist & Ranking Table</h3>
+            <span class="badge-formula">Formula: 35% Acad + 35% Proj + 15% Intern + 15% Extra</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Student Name</th>
+                  <th>Roll ID</th>
+                  <th>DSSI Score</th>
+                  <th>Tier & Badge</th>
+                  <th>Key Project</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboard-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LIVE PREDICTOR -->
+      <section id="tab-predict" class="tab-pane">
+        <div class="grid-2-col">
+          <div class="content-card">
+            <div class="card-header">
+              <h3>Single Student 360° Evaluation</h3>
+            </div>
+            <form id="prediction-form" onsubmit="handlePredictionSubmit(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Student Name</label>
+                  <input type="text" id="p-name" value="Siddharth Rao" required>
+                </div>
+                <div class="form-group">
+                  <label>Roll ID / Identifier</label>
+                  <input type="text" id="p-roll" value="STU105" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Discipline Core (DSC) %</label>
+                  <input type="number" id="p-dsc" value="62" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                  <label>Skill Enhancement (SEC) %</label>
+                  <input type="number" id="p-sec" value="94" min="0" max="100" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Ability Enhancement (AEC) %</label>
+                  <input type="number" id="p-aec" value="58" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                  <label>Value Education (VEC) %</label>
+                  <input type="number" id="p-vec" value="70" min="0" max="100" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Internship Score (0-100)</label>
+                  <input type="number" id="p-intern" value="85" min="0" max="100" required>
+                </div>
+                <div class="form-group">
+                  <label>Extracurricular Score (0-100)</label>
+                  <input type="number" id="p-extra" value="75" min="0" max="100" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Practical Project Writeup (Evaluated via Hugging Face MiniLM)</label>
+                <textarea id="p-project-text" rows="3" required>Developed a distributed microservices streaming platform using FastAPI, Kafka, Redis caching, and Docker Kubernetes orchestration with full CI/CD deployment.</textarea>
+              </div>
+
+              <div class="form-group">
+                <label>GitHub Repository URL</label>
+                <input type="url" id="p-github" value="https://github.com/sid/fastapi-kafka-stream">
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Daily Study Time (Hours)</label>
+                  <input type="number" step="0.5" id="p-study" value="3.0">
+                </div>
+                <div class="form-group">
+                  <label>Gaming Time (Hours)</label>
+                  <input type="number" step="0.5" id="p-gaming" value="2.0">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">
+                <i class="fa-solid fa-microchip"></i> Run NLP Grader & DSSI Evaluation
+              </button>
+            </form>
+          </div>
+
+          <!-- Real-Time Evaluation Result Card -->
+          <div class="content-card" id="prediction-result-card">
+            <div class="card-header">
+              <h3>Inference Output & DSSI Card</h3>
+            </div>
+            <div id="prediction-result-content">
+              <div class="placeholder-state">
+                <i class="fa-solid fa-wand-magic"></i>
+                <p>Submit student data to calculate instant 360° DSSI score and Hugging Face NLP embedding breakdown.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 14 MODEL BENCHMARK HUB -->
+      <section id="tab-benchmark" class="tab-pane">
+        <div class="content-card">
+          <div class="card-header">
+            <h3>Machine Learning, Deep Learning & NLP Suite (14 Models)</h3>
+            <span class="badge-success">NFR-02: Target F1 >= 0.88 Achieved</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="benchmarkChart"></canvas>
+          </div>
+        </div>
+
+        <div class="content-card" style="margin-top: 1.5rem;">
+          <div class="card-header">
+            <h3>Detailed Model Comparison Table</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model Name</th>
+                  <th>Architecture Type</th>
+                  <th>Accuracy</th>
+                  <th>F1-Score</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>Inference Latency</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-table-body">
+                <!-- Benchmark rows dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: XAI & RECOMMENDATIONS -->
+      <section id="tab-xai" class="tab-pane">
+        <div class="grid-2-col">
+          <!-- SHAP Explanations -->
+          <div class="content-card">
+            <div class="card-header">
+              <h3>Explainable AI (SHAP Force Attribution)</h3>
+            </div>
+            <p class="text-muted">Breakdown of positive and negative drivers contributing to the student's holistic rating.</p>
+            <div class="chart-container" style="height: 280px;">
+              <canvas id="shapChart"></canvas>
+            </div>
+            <div id="shap-summary-box" class="info-box">
+              <strong>XAI Narrative:</strong> <span id="shap-summary-text">High project complexity and hands-on skill enhancement (SEC) are major positive factors.</span>
+            </div>
+          </div>
+
+          <!-- Personalized Interventions -->
+          <div class="content-card">
+            <div class="card-header">
+              <h3>Personalized Action & Intervention Plan</h3>
+            </div>
+            <p class="text-muted">Automated remedial suggestions based on the Course Risk Decision Matrix.</p>
+            <div id="recommendation-list" class="checklist-container">
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

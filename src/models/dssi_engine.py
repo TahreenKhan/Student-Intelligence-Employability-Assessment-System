@@ -1,0 +1,93 @@
+"""
+Module: src/models/dssi_engine.py
+Task 2.3: DSSI (Deserving Student Shortlist Index) Calculator Engine (Developer 2)
+
+Formula:
+S_DSSI = 0.35 * S_acad + 0.35 * S_proj + 0.15 * S_intern + 0.15 * S_extra
+
+Tiers:
+- Tier-1: Deserving Star Talent (High Practical + High Academic)
+- Tier-2: Practical Gem (Shortlist Alert!) (High Practical + Moderate/Low Academic)
+- Tier-3: Consistent Academic (High Academic + Low Practical)
+- Tier-4: Needs Support (Low Academic + Low Practical)
+"""
+
+import logging
+from typing import Dict, Any, Tuple
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+logger = logging.getLogger(__name__)
+
+
+def get_student_tier(acad_score: float, proj_score: float) -> Tuple[str, str, str]:
+    """
+    Determine the student's holistic tier and badge description.
+    """
+    if proj_score >= 75.0 and acad_score < 65.0:
+        tier = "Tier-2"
+        label = "Practical Gem (Shortlist Alert!)"
+        badge = "💎 Practical Gem"
+    elif proj_score >= 75.0 and acad_score >= 75.0:
+        tier = "Tier-1"
+        label = "Deserving Star Talent"
+        badge = "🌟 Deserving Star"
+    elif acad_score >= 75.0:
+        tier = "Tier-3"
+        label = "Consistent Academic"
+        badge = "📚 Academic Star"
+    else:
+        tier = "Tier-4"
+        label = "Needs Support"
+        badge = "🛠️ Needs Support"
+
+    return tier, label, badge
+
+
+def compute_dssi(
+    acad_score: float,
+    proj_score: float,
+    intern_score: float = 50.0,
+    extra_score: float = 50.0
+) -> Dict[str, Any]:
+    """
+    Compute 360-degree Deserving Student Shortlist Index.
+
+    Parameters:
+        acad_score (float): Academic performance score [0-100]
+        proj_score (float): NLP-evaluated project complexity score [0-100]
+        intern_score (float): Industry internship & work experience score [0-100]
+        extra_score (float): Co-curricular & hackathon score [0-100]
+
+    Returns:
+        Dict with dssi_score, tier, label, badge, and breakdown weights.
+    """
+    # Clamp inputs between 0 and 100
+    acad = max(0.0, min(100.0, float(acad_score)))
+    proj = max(0.0, min(100.0, float(proj_score)))
+    intern = max(0.0, min(100.0, float(intern_score)))
+    extra = max(0.0, min(100.0, float(extra_score)))
+
+    # Composite DSSI formula from SRS Section 4.1
+    dssi = (0.35 * acad) + (0.35 * proj) + (0.15 * intern) + (0.15 * extra)
+    dssi = round(dssi, 2)
+
+    tier, label, badge = get_student_tier(acad, proj)
+
+    return {
+        "dssi_score": dssi,
+        "tier": tier,
+        "tier_label": label,
+        "badge": badge,
+        "breakdown": {
+            "academic_component": round(0.35 * acad, 2),
+            "project_component": round(0.35 * proj, 2),
+            "internship_component": round(0.15 * intern, 2),
+            "extracurricular_component": round(0.15 * extra, 2)
+        },
+        "raw_scores": {
+            "academic": acad,
+            "project": proj,
+            "internship": intern,
+            "extracurricular": extra
+        }
+    }

@@ -1,0 +1,27 @@
+# Strict File Ownership and Review Rules for SIEAS Repository
+# Every developer is STRICTLY responsible for their own files.
+# No developer is allowed to edit or push changes to another developer's files.
+
+# Developer 1: Data Engineering & Synthetic Pipeline Architect
+/src/data/                     @developer-1
+/data/                         @developer-1
+/tests/test_data_pipeline.py   @developer-1
+
+# Developer 2: Core ML, Deep Learning & Hugging Face NLP Engine Lead
+/src/models/                   @developer-2
+/src/explainability/           @developer-2
+/models/                       @developer-2
+/tests/test_models.py          @developer-2
+/tests/test_xai_engine.py      @developer-2
+
+# Developer 3: Full-Stack Backend API, UI Dashboard & Intervention Engine Lead
+/src/api/                      @developer-3
+/src/engine/                   @developer-3
+/src/utils/                    @developer-3
+/dashboard/                    @developer-3
+/tests/test_api_endpoints.py   @developer-3
+
+# Documentation & Core Config (Requires joint review)
+/Docs/                         @developer-1 @developer-2 @developer-3
+/README.md                     @developer-1 @developer-2 @developer-3
+/requirements.txt              @developer-1 @developer-2 @developer-3
