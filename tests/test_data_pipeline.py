@@ -103,6 +103,11 @@ def test_feature_engineering_and_ratios():
     
     assert "Study_to_Gaming_Ratio" in fe_df.columns
     assert "Burnout_Risk" in fe_df.columns
+    assert "DSC_Avg_Core" in fe_df.columns
+    assert "AEC_Avg_Ability" in fe_df.columns
+    assert "SEC_Avg_Practical" in fe_df.columns
+    assert "VEC_Avg_Values" in fe_df.columns
+    assert "INP_Avg_Internship" in fe_df.columns
     assert "DSC_Avg" in fe_df.columns
     assert "AEC_Avg" in fe_df.columns
     assert "SEC_Avg" in fe_df.columns
@@ -110,6 +115,8 @@ def test_feature_engineering_and_ratios():
     assert "INP_Avg" in fe_df.columns
     assert "Practical_Score" in fe_df.columns
     assert "Academic_Score" in fe_df.columns
+    assert "DSSI_Score" in fe_df.columns
+    assert "Target_Tier" in fe_df.columns
 
     # Verify student 1 has burnout risk (Travel=3.5 > 3 and Sleep=5.5 < 6)
     assert fe_df["Burnout_Risk"].iloc[0] == 1

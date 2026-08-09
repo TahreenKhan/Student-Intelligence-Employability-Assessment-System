@@ -8,10 +8,11 @@ import sys
 # Ensure project root is on sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
+import pytest
 from src.models.nlp_engine import HuggingFaceNLPEngine
 from src.models.dssi_engine import compute_dssi, get_student_tier, compute_batch_dssi
 from src.models.evaluate_models import benchmark_all_models
-from src.models.train_ml import TabularMLSuite
+from src.models.train_ml import TabularMLSuite, prepare_model_dataset
 from src.models.train_dl import DeepLearningSuite
 import pandas as pd
 import numpy as np
@@ -79,11 +80,62 @@ def test_ml_and_dl_suites():
     print("[PASS] test_ml_and_dl_suites")
 
 
+def test_prepare_model_dataset_target_validation():
+    # 1. Missing Academic_Risk_Label raises ValueError
+    df_missing_target = pd.DataFrame({
+        "Academic_Score": [80.0, 70.0],
+        "feat_1": [1.0, 2.0]
+    })
+    with pytest.raises(ValueError, match="Academic_Risk_Label"):
+        prepare_model_dataset(df_missing_target)
+
+    # 2. Target_Tier present but Academic_Risk_Label missing: must raise ValueError (cannot silently become target)
+    df_tier_only = pd.DataFrame({
+        "Target_Tier": [1, 2],
+        "feat_1": [1.0, 2.0]
+    })
+    with pytest.raises(ValueError, match="Academic_Risk_Label"):
+        prepare_model_dataset(df_tier_only)
+
+    # 3. Valid dataset with Academic_Risk_Label extracts exact target y and excludes Target_Tier/Academic_Risk_Label from X
+    df_valid = pd.DataFrame({
+        "Academic_Risk_Label": [0, 1],
+        "Target_Tier": [1, 2],
+        "Academic_Score": [85.0, 65.0],
+        "feat_1": [10.0, 20.0]
+    })
+    X, y = prepare_model_dataset(df_valid)
+    assert list(y.values) == [0, 1]
+    assert "Academic_Risk_Label" not in X.columns
+    assert "Target_Tier" not in X.columns
+    assert "Academic_Score" not in X.columns
+    assert "feat_1" in X.columns
+    print("[PASS] test_prepare_model_dataset_target_validation")
+
+
 def test_model_benchmarks_compliance():
     benchmarks = benchmark_all_models()
-    assert benchmarks["nfr_02_status"].startswith("PASSED")
     assert len(benchmarks["models"]) >= 14
+    assert benchmarks["overall_f1_target_met"] is False
+    assert "NOT MET" in benchmarks["nfr_02_status"]
     print("[PASS] test_model_benchmarks_compliance")
+
+
+def test_live_nfr_02_benchmark_isolation():
+    # Verify that static MiniLM F1=0.948 cannot cause NFR-02 to pass when live best tabular F1 is 0.8793
+    live_results = {
+        "RandomForest": {"accuracy": 0.88, "f1_score": 0.8793, "precision": 0.88, "recall": 0.88},
+        "LogisticRegression": {"accuracy": 0.78, "f1_score": 0.765, "precision": 0.77, "recall": 0.78},
+        "XGBoost": {"accuracy": 0.83, "f1_score": 0.825, "precision": 0.83, "recall": 0.83},
+    }
+    benchmarks = benchmark_all_models(live_results)
+    assert len(benchmarks["models"]) >= 14
+    assert benchmarks["top_performing_model"] == "Random Forest"
+    assert benchmarks["top_live_f1"] == 0.8793
+    assert benchmarks["overall_f1_target_met"] is False
+    assert "NOT MET" in benchmarks["nfr_02_status"]
+    assert "0.948" not in benchmarks["nfr_02_status"]
+    print("[PASS] test_live_nfr_02_benchmark_isolation")
 
 
 if __name__ == "__main__":
@@ -91,6 +143,8 @@ if __name__ == "__main__":
     test_nlp_embedding_and_scoring()
     test_dssi_calculation_and_tiers()
     test_ml_and_dl_suites()
+    test_prepare_model_dataset_target_validation()
     test_model_benchmarks_compliance()
+    test_live_nfr_02_benchmark_isolation()
     print("All Gate 2 tests passed successfully!")
 

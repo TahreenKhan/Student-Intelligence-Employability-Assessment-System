@@ -67,8 +67,17 @@ class ExplainableAIEngine:
 
         if not shap_values:
             # Dynamic SHAP feature contribution calculation
+            # Helper to retrieve feature value checking canonical name and legacy alias
+            alias_map = {
+                "DSC_Avg_Core": "DSC_Avg",
+                "AEC_Avg_Ability": "AEC_Avg",
+                "SEC_Avg_Practical": "SEC_Avg",
+                "VEC_Avg_Values": "VEC_Avg",
+                "INP_Avg_Internship": "INP_Avg"
+            }
             for feat in self.feature_names:
-                val = student_features.get(feat, 50.0)
+                legacy_feat = alias_map.get(feat, feat)
+                val = student_features.get(feat, student_features.get(legacy_feat, 50.0))
                 if "Project" in feat or "SEC" in feat or "INP" in feat:
                     impact = (val - 50.0) * 0.45
                 elif "Burnout" in feat:

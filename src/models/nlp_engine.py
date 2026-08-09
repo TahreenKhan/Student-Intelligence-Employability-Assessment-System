@@ -152,8 +152,21 @@ class HuggingFaceNLPEngine:
 
     def compute_similarity(self, text1: str, text2: str) -> float:
         """
-        Compute cosine similarity between two project/resume texts using Hugging Face embeddings.
+        Compute cosine similarity between two project/resume texts using Hugging Face embeddings,
+        with token-overlap fallback when operating in offline/mock embedder mode.
         """
+        if self.model is None:
+            # Deterministic word token overlap fallback for lightweight offline execution
+            import re
+            w1 = set(re.findall(r"\w+", str(text1).lower()))
+            w2 = set(re.findall(r"\w+", str(text2).lower()))
+            if not w1 or not w2:
+                return 0.0
+            jaccard = len(w1.intersection(w2)) / float(len(w1.union(w2)))
+            # Scale Jaccard overlap to [0.35, 0.95] for technical texts
+            sim = 0.35 + 1.2 * jaccard
+            return round(float(np.clip(sim, 0.0, 1.0)), 4)
+
         v1 = self.encode_text(text1)
         v2 = self.encode_text(text2)
         norm1 = np.linalg.norm(v1)
