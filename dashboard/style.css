@@ -313,12 +313,18 @@ body::before {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Metrics Grid Cards */
+/* Metrics Grid Cards (All 5 Cards in Single Desktop Row) */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
   margin-bottom: 2rem;
+}
+
+@media (max-width: 1300px) {
+  .metrics-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
 }
 
 .metric-card {
@@ -327,10 +333,10 @@ body::before {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--card-border);
   border-radius: var(--radius);
-  padding: 1.35rem 1.5rem;
+  padding: 1.1rem 1.15rem;
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.9rem;
   transition: var(--transition);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
@@ -339,6 +345,45 @@ body::before {
   transform: translateY(-4px);
   border-color: var(--neon-cyan);
   box-shadow: var(--glow-shadow-cyan);
+}
+
+.metric-card.active-filter {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 240, 255, 0.14);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), inset 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+/* Search Box in Toolbar */
+.search-box-wrapper {
+  margin-left: auto;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box-wrapper .search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--neon-cyan);
+  font-size: 0.85rem;
+}
+
+.search-box-wrapper input {
+  background: rgba(5, 5, 10, 0.8);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  padding: 0.45rem 0.9rem 0.45rem 2.2rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  width: 250px;
+  transition: var(--transition);
+}
+
+.search-box-wrapper input:focus {
+  outline: none;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+  width: 290px;
 }
 
 .card-icon {
@@ -371,6 +416,20 @@ body::before {
   color: var(--neon-magenta);
   border: 1px solid rgba(255, 0, 230, 0.4);
   box-shadow: var(--glow-shadow-magenta);
+}
+
+.icon-academic {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60a5fa;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+  box-shadow: 0 0 15px rgba(96, 165, 250, 0.25);
+}
+
+.icon-support {
+  background: rgba(255, 49, 49, 0.15);
+  color: var(--neon-red);
+  border: 1px solid rgba(255, 49, 49, 0.4);
+  box-shadow: 0 0 15px rgba(255, 49, 49, 0.25);
 }
 
 .metric-details .label {
@@ -430,6 +489,88 @@ body::before {
   border-radius: 8px;
   border: 1px solid rgba(0, 240, 255, 0.3);
   box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+}
+
+.metric-card.clickable {
+  cursor: pointer;
+}
+
+.metric-card.clickable:hover {
+  transform: translateY(-5px) scale(1.02);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+}
+
+/* Tier Filter Toolbar */
+.tier-filter-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: rgba(5, 5, 10, 0.6);
+  border-radius: var(--radius);
+  border: 1px solid rgba(0, 240, 255, 0.1);
+}
+
+.filter-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-right: 0.4rem;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text-muted);
+  border: 1px solid var(--card-border);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.filter-pill:hover {
+  color: var(--text-main);
+  border-color: var(--neon-cyan);
+  background: rgba(0, 240, 255, 0.1);
+}
+
+.filter-pill.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(124, 58, 237, 0.25));
+  color: #fff;
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+}
+
+.tier-1-pill.active {
+  border-color: var(--neon-gold);
+  color: var(--neon-gold);
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.35);
+}
+
+.tier-2-pill.active {
+  border-color: var(--neon-cyan);
+  color: var(--neon-cyan);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+}
+
+.tier-3-pill.active {
+  border-color: #60a5fa;
+  color: #60a5fa;
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.35);
+}
+
+.tier-4-pill.active {
+  border-color: var(--neon-red);
+  color: var(--neon-red);
+  box-shadow: 0 0 12px rgba(255, 49, 49, 0.35);
 }
 
 .badge-success {

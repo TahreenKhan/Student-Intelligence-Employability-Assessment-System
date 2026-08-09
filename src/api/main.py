@@ -98,13 +98,15 @@ def load_initial_student_database() -> List[Dict[str, Any]]:
                 roll_id = str(row.get("Roll ID", f"STU{idx+101}"))
                 name = str(row.get("Name of Student", f"Student {idx+1}"))
                 dsc = float(row.get("DSC_Avg", 65.0))
-                sec = float(row.get("SEC_Avg", 75.0))
+                sec = float(row.get("SEC_Avg", 70.0))
                 aec = float(row.get("AEC_Avg", 60.0))
                 vec = float(row.get("VEC_Avg", 70.0))
-                proj = float(row.get("INP_Avg", 80.0))
-                intern = float(row.get("INP_Avg", 75.0))
-                extra = float(row.get("SEC_Avg", 70.0))
-                acad = (dsc + sec + aec + vec) / 4.0
+                inp = float(row.get("INP_Avg", 70.0))
+
+                proj = round((sec * 0.6) + (inp * 0.4), 2)
+                intern = round(inp, 2)
+                extra = round((sec * 0.5) + (vec * 0.5), 2)
+                acad = round((dsc + sec + aec + vec) / 4.0, 2)
 
                 dssi_res = compute_dssi(
                     acad_score=acad,
@@ -257,13 +259,15 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                 roll_id = str(row.get("Roll ID", f"UP_{idx+101}"))
                 name = str(row.get("Name of Student", f"Uploaded Student {idx+1}"))
                 dsc = float(row.get("DSC_Avg", 65.0))
-                sec = float(row.get("SEC_Avg", 75.0))
+                sec = float(row.get("SEC_Avg", 70.0))
                 aec = float(row.get("AEC_Avg", 60.0))
                 vec = float(row.get("VEC_Avg", 70.0))
-                proj = float(row.get("INP_Avg", 80.0))
-                intern = float(row.get("INP_Avg", 75.0))
-                extra = float(row.get("SEC_Avg", 70.0))
-                acad = (dsc + sec + aec + vec) / 4.0
+                inp = float(row.get("INP_Avg", 70.0))
+
+                proj = round((sec * 0.6) + (inp * 0.4), 2)
+                intern = round(inp, 2)
+                extra = round((sec * 0.5) + (vec * 0.5), 2)
+                acad = round((dsc + sec + aec + vec) / 4.0, 2)
 
                 dssi_res = compute_dssi(
                     acad_score=acad,
@@ -387,12 +391,14 @@ def predict_single_student(req: SingleStudentPredictRequest) -> Dict[str, Any]:
 
 @app.get("/api/v1/shortlist/deserving")
 def get_shortlisted_students() -> Dict[str, Any]:
-    """Return ranked leaderboard prioritizing Tier-1 and Tier-2 practical students."""
+    """Return ranked leaderboard prioritizing Tier-1, Tier-2, Tier-3, and Tier-4 students."""
     sorted_students = sorted(STUDENT_DATABASE, key=lambda x: x["dssi_score"], reverse=True)
     return {
         "total_students": len(sorted_students),
-        "tier_2_count": sum(1 for s in sorted_students if s.get("tier") == "Tier-2"),
         "tier_1_count": sum(1 for s in sorted_students if s.get("tier") == "Tier-1"),
+        "tier_2_count": sum(1 for s in sorted_students if s.get("tier") == "Tier-2"),
+        "tier_3_count": sum(1 for s in sorted_students if s.get("tier") == "Tier-3"),
+        "tier_4_count": sum(1 for s in sorted_students if s.get("tier") == "Tier-4"),
         "leaderboard": sorted_students
     }
 

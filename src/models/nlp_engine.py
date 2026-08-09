@@ -153,7 +153,6 @@ class HuggingFaceNLPEngine:
     def compute_similarity(self, text1: str, text2: str) -> float:
         """
         Compute cosine similarity between two project/resume texts using Hugging Face embeddings,
-<<<<<<< HEAD
         with token-overlap fallback when operating in offline/mock embedder mode.
         """
         if self.model is None:

@@ -55,14 +55,20 @@ function animateCounter(id, targetVal) {
   }, stepTime);
 }
 
+let currentAllStudents = [];
+let activeTierFilter = "all";
+
 // Load Leaderboard data
 async function fetchLeaderboard() {
   try {
     const res = await fetch(`${API_BASE}/api/v1/shortlist/deserving`);
     const data = await res.json();
-    renderLeaderboard(data.leaderboard);
-    animateCounter("stat-tier2", data.tier_2_count || 0);
+    currentAllStudents = data.leaderboard || [];
+    filterLeaderboardByTier(activeTierFilter);
     animateCounter("stat-tier1", data.tier_1_count || 0);
+    animateCounter("stat-tier2", data.tier_2_count || 0);
+    animateCounter("stat-tier3", data.tier_3_count || 0);
+    animateCounter("stat-tier4", data.tier_4_count || 0);
     animateCounter("stat-total", data.total_students || 0);
   } catch (err) {
     console.warn("Backend API not running locally, using mock data for demo view:", err);
@@ -70,20 +76,77 @@ async function fetchLeaderboard() {
   }
 }
 
+let searchQuery = "";
+
+function filterLeaderboardByTier(tier) {
+  activeTierFilter = tier;
+  
+  // Update active pill state
+  document.querySelectorAll(".filter-pill").forEach(pill => {
+    if (pill.getAttribute("data-tier") === tier) {
+      pill.classList.add("active");
+    } else {
+      pill.classList.remove("active");
+    }
+  });
+
+  // Update active metric card state
+  document.querySelectorAll(".metric-card").forEach(card => {
+    if (card.getAttribute("data-tier") === tier) {
+      card.classList.add("active-filter");
+    } else {
+      card.classList.remove("active-filter");
+    }
+  });
+
+  applyFiltersAndRender();
+}
+
+function handleLeaderboardSearch(e) {
+  searchQuery = (e.target.value || "").toLowerCase().trim();
+  applyFiltersAndRender();
+}
+
+function applyFiltersAndRender() {
+  let filtered = currentAllStudents;
+
+  if (activeTierFilter !== "all") {
+    filtered = filtered.filter(s => s.tier === activeTierFilter || (s.tier && s.tier.startsWith(activeTierFilter)));
+  }
+
+  if (searchQuery) {
+    filtered = filtered.filter(s => 
+      (s.name && s.name.toLowerCase().includes(searchQuery)) ||
+      (s.roll_id && s.roll_id.toLowerCase().includes(searchQuery)) ||
+      (s.project_title && s.project_title.toLowerCase().includes(searchQuery))
+    );
+  }
+
+  renderLeaderboard(filtered);
+}
+
 function renderLeaderboard(students) {
   const tbody = document.getElementById("leaderboard-body");
   tbody.innerHTML = "";
 
+  if (!students || students.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">No students found matching current filters.</td></tr>`;
+    return;
+  }
+
   students.forEach((stu, idx) => {
-    const tierBadgeClass = `badge-tier-${stu.tier.replace("Tier-", "").toLowerCase()}`;
+    const tierCode = stu.tier ? stu.tier.replace("Tier-", "").toLowerCase() : "1";
+    const tierBadgeClass = `badge-tier-${tierCode}`;
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>#${idx + 1}</strong></td>
       <td><strong>${stu.name}</strong></td>
       <td><code>${stu.roll_id}</code></td>
-      <td><span style="font-size: 1.1rem; font-weight: 700; color: #00f0ff; text-shadow: 0 0 8px rgba(0,240,255,0.4);">${stu.dssi_score}</span> / 100</td>
-      <td><span class="badge-tier ${tierBadgeClass}">${stu.badge}</span></td>
-      <td>${stu.project_title || (stu.nlp_analysis ? stu.nlp_analysis.complexity_level + ' Project' : 'Distributed Application')}</td>
+      <td>
+        <span style="font-size: 1.1rem; font-weight: 700; color: #00f0ff; text-shadow: 0 0 8px rgba(0,240,255,0.4);" title="Acad: ${stu.acad_score || 70} | Proj: ${stu.proj_score || 80}">${stu.dssi_score}</span> / 100
+      </td>
+      <td><span class="badge-tier ${tierBadgeClass}">${stu.badge || stu.tier_label || stu.tier}</span></td>
+      <td>${stu.project_title || (stu.nlp_analysis ? stu.nlp_analysis.complexity_level + ' Project' : 'Distributed Engineering Project')}</td>
       <td>
         <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="viewStudentDetails('${stu.roll_id}')">
           <i class="fa-solid fa-eye"></i> XAI
@@ -104,7 +167,13 @@ function renderMockLeaderboard() {
     { rank: 3, name: "Rohan Verma", roll_id: "STU103", dssi_score: 57.95, tier: "Tier-3", badge: "📚 Academic Star", project_title: "Basic Portfolio Website" },
     { rank: 4, name: "Ananya Singh", roll_id: "STU104", dssi_score: 41.30, tier: "Tier-4", badge: "🛠️ Needs Support", project_title: "Simple Calculator App" }
   ];
-  renderLeaderboard(mock);
+  currentAllStudents = mock;
+  animateCounter("stat-tier1", 1);
+  animateCounter("stat-tier2", 1);
+  animateCounter("stat-tier3", 1);
+  animateCounter("stat-tier4", 1);
+  animateCounter("stat-total", 4);
+  filterLeaderboardByTier(activeTierFilter);
 }
 
 // Single student prediction submission
@@ -176,16 +245,36 @@ function displayPredictionResult(res) {
 
 function displayMockPredictionResult(req) {
   const acad = (req.dsc_core_score + req.sec_skill_score + req.aec_ability_score + req.vec_value_score) / 4;
-  const proj = 88.0;
+  const proj = (req.sec_skill_score > 70) ? 88.0 : req.sec_skill_score;
   const dssi = (0.35 * acad) + (0.35 * proj) + (0.15 * req.internship_score) + (0.15 * req.extracurricular_score);
+  
+  let tier, tier_label, badge;
+  if (proj >= 75.0 && acad < 65.0) {
+    tier = "Tier-2";
+    tier_label = "Practical Gem (Shortlist Alert!)";
+    badge = "💎 Practical Gem";
+  } else if (proj >= 75.0 && acad >= 75.0) {
+    tier = "Tier-1";
+    tier_label = "Deserving Star Talent";
+    badge = "🌟 Deserving Star";
+  } else if (acad >= 75.0) {
+    tier = "Tier-3";
+    tier_label = "Consistent Academic";
+    badge = "📚 Academic Star";
+  } else {
+    tier = "Tier-4";
+    tier_label = "Needs Support";
+    badge = "🛠️ Needs Support";
+  }
+
   displayPredictionResult({
     roll_id: req.roll_id,
     name: req.name,
     dssi_score: dssi.toFixed(2),
-    tier: proj >= 75 && acad < 65 ? "Tier-2" : "Tier-1",
-    tier_label: proj >= 75 && acad < 65 ? "Practical Gem (Shortlist Alert!)" : "Deserving Star Talent",
-    badge: proj >= 75 && acad < 65 ? "💎 Practical Gem" : "🌟 Deserving Star",
-    nlp_analysis: { complexity_level: "High", project_score: 88.0 },
+    tier: tier,
+    tier_label: tier_label,
+    badge: badge,
+    nlp_analysis: { complexity_level: proj >= 75 ? "High" : "Moderate", project_score: proj },
     recommendations: {
       action_plan: [
         { priority: "High", action: "Book 1-on-1 Faculty Office Hours for OS & Core review" },

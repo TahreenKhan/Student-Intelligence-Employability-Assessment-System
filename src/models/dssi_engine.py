@@ -21,17 +21,21 @@ logger = logging.getLogger(__name__)
 
 def get_student_tier(acad_score: float, proj_score: float) -> Tuple[str, str, str]:
     """
-    Determine the student's holistic tier and badge description.
+    Determine the student's holistic tier and badge description based on 4 quadrants:
+    - Tier-1: High Practical (>=75) + High Academic (>=75)
+    - Tier-2: High Practical (>=75) + Moderate/Low Academic (<75)
+    - Tier-3: Low Practical (<75) + High Academic (>=75)
+    - Tier-4: Low Practical (<75) + Moderate/Low Academic (<75)
     """
-    if proj_score >= 75.0 and acad_score < 65.0:
-        tier = "Tier-2"
-        label = "Practical Gem (Shortlist Alert!)"
-        badge = "💎 Practical Gem"
-    elif proj_score >= 75.0 and acad_score >= 75.0:
+    if proj_score >= 75.0 and acad_score >= 75.0:
         tier = "Tier-1"
         label = "Deserving Star Talent"
         badge = "🌟 Deserving Star"
-    elif acad_score >= 75.0:
+    elif proj_score >= 75.0 and acad_score < 75.0:
+        tier = "Tier-2"
+        label = "Practical Gem (Shortlist Alert!)"
+        badge = "💎 Practical Gem"
+    elif proj_score < 75.0 and acad_score >= 75.0:
         tier = "Tier-3"
         label = "Consistent Academic"
         badge = "📚 Academic Star"

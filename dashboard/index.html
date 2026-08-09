@@ -75,37 +75,59 @@
 
       <!-- TAB 1: LEADERBOARD -->
       <section id="tab-leaderboard" class="tab-pane active">
-        <!-- Metric Summary Cards -->
+        <!-- Metric Summary Cards (All 4 SRS Tiers) -->
         <div class="metrics-grid">
-          <div class="metric-card">
-            <div class="card-icon icon-gem">
-              <i class="fa-solid fa-gem"></i>
-            </div>
-            <div class="metric-details">
-              <span class="label">Practical Gems (Tier-2)</span>
-              <h3 id="stat-tier2">1</h3>
-              <p class="desc">High Practical + Moderate Exam Marks</p>
-            </div>
-          </div>
-
-          <div class="metric-card">
+          <div class="metric-card clickable" data-tier="Tier-1" onclick="filterLeaderboardByTier('Tier-1')" title="Click to filter Tier-1 Deserving Stars">
             <div class="card-icon icon-star">
               <i class="fa-solid fa-star"></i>
             </div>
             <div class="metric-details">
               <span class="label">Deserving Stars (Tier-1)</span>
-              <h3 id="stat-tier1">1</h3>
+              <h3 id="stat-tier1">0</h3>
               <p class="desc">High Practical + High Academics</p>
             </div>
           </div>
 
-          <div class="metric-card">
+          <div class="metric-card clickable" data-tier="Tier-2" onclick="filterLeaderboardByTier('Tier-2')" title="Click to filter Tier-2 Practical Gems">
+            <div class="card-icon icon-gem">
+              <i class="fa-solid fa-gem"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Practical Gems (Tier-2)</span>
+              <h3 id="stat-tier2">0</h3>
+              <p class="desc">High Practical + Moderate/Low Exam Marks</p>
+            </div>
+          </div>
+
+          <div class="metric-card clickable" data-tier="Tier-3" onclick="filterLeaderboardByTier('Tier-3')" title="Click to filter Tier-3 Consistent Academic">
+            <div class="card-icon icon-academic">
+              <i class="fa-solid fa-book-bookmark"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Consistent Academic (Tier-3)</span>
+              <h3 id="stat-tier3">0</h3>
+              <p class="desc">High Academics + Low Practical</p>
+            </div>
+          </div>
+
+          <div class="metric-card clickable" data-tier="Tier-4" onclick="filterLeaderboardByTier('Tier-4')" title="Click to filter Tier-4 Needs Support">
+            <div class="card-icon icon-support">
+              <i class="fa-solid fa-wrench"></i>
+            </div>
+            <div class="metric-details">
+              <span class="label">Needs Support (Tier-4)</span>
+              <h3 id="stat-tier4">0</h3>
+              <p class="desc">Low Academics + Low Practical</p>
+            </div>
+          </div>
+
+          <div class="metric-card clickable active-filter" data-tier="all" onclick="filterLeaderboardByTier('all')" title="Click to view All Tiers">
             <div class="card-icon icon-total">
               <i class="fa-solid fa-users"></i>
             </div>
             <div class="metric-details">
               <span class="label">Total Evaluated</span>
-              <h3 id="stat-total">4</h3>
+              <h3 id="stat-total">0</h3>
               <p class="desc">360° Composite Scored</p>
             </div>
           </div>
@@ -114,8 +136,36 @@
         <!-- Leaderboard Table Card -->
         <div class="content-card">
           <div class="card-header">
-            <h3>DSSI Shortlist & Ranking Table</h3>
+            <div>
+              <h3>DSSI Shortlist & Ranking Table</h3>
+              <p class="subtitle" style="font-size: 0.82rem; margin-top: 2px;">Filter by any of the 4 supported student evaluation tiers or search by name/roll ID.</p>
+            </div>
             <span class="badge-formula">Formula: 35% Acad + 35% Proj + 15% Intern + 15% Extra</span>
+          </div>
+
+          <!-- Tier Filter Button Toolbar (All 4 Tiers + Instant Search) -->
+          <div class="tier-filter-toolbar">
+            <span class="filter-title"><i class="fa-solid fa-filter"></i> Filter by Tier:</span>
+            <button class="filter-pill active" data-tier="all" onclick="filterLeaderboardByTier('all')">
+              <i class="fa-solid fa-layer-group"></i> All Tiers
+            </button>
+            <button class="filter-pill tier-1-pill" data-tier="Tier-1" onclick="filterLeaderboardByTier('Tier-1')">
+              <i class="fa-solid fa-star"></i> Tier-1 (Deserving Star)
+            </button>
+            <button class="filter-pill tier-2-pill" data-tier="Tier-2" onclick="filterLeaderboardByTier('Tier-2')">
+              <i class="fa-solid fa-gem"></i> Tier-2 (Practical Gem)
+            </button>
+            <button class="filter-pill tier-3-pill" data-tier="Tier-3" onclick="filterLeaderboardByTier('Tier-3')">
+              <i class="fa-solid fa-book-bookmark"></i> Tier-3 (Academic Star)
+            </button>
+            <button class="filter-pill tier-4-pill" data-tier="Tier-4" onclick="filterLeaderboardByTier('Tier-4')">
+              <i class="fa-solid fa-wrench"></i> Tier-4 (Needs Support)
+            </button>
+
+            <div class="search-box-wrapper">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="leaderboard-search" placeholder="Search student name or roll ID..." oninput="handleLeaderboardSearch(event)">
+            </div>
           </div>
           <div class="table-responsive">
             <table class="data-table">
