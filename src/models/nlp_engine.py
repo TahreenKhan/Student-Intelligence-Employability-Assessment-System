@@ -152,14 +152,27 @@ class HuggingFaceNLPEngine:
 
     def compute_similarity(self, text1: str, text2: str) -> float:
         """
-        Compute cosine similarity between two project/resume texts using Hugging Face embeddings.
+        Compute cosine similarity between two project/resume texts using Hugging Face embeddings,
+        or term-overlap similarity fallback when sentence_transformers is offline.
         """
-        v1 = self.encode_text(text1)
-        v2 = self.encode_text(text2)
-        norm1 = np.linalg.norm(v1)
-        norm2 = np.linalg.norm(v2)
-        if norm1 == 0 or norm2 == 0:
-            return 0.0
-        similarity = float(np.dot(v1, v2) / (norm1 * norm2))
-        return round(max(0.0, min(1.0, similarity)), 4)
+        if self.model is not None:
+            v1 = self.encode_text(text1)
+            v2 = self.encode_text(text2)
+            norm1 = np.linalg.norm(v1)
+            norm2 = np.linalg.norm(v2)
+            if norm1 == 0 or norm2 == 0:
+                return 0.0
+            similarity = float(np.dot(v1, v2) / (norm1 * norm2))
+            return round(max(0.0, min(1.0, similarity)), 4)
+        else:
+            words1 = set(text1.lower().replace(",", " ").replace(".", " ").split())
+            words2 = set(text2.lower().replace(",", " ").replace(".", " ").split())
+            if not words1 or not words2:
+                return 0.0
+            intersection = words1.intersection(words2)
+            union = words1.union(words2)
+            jaccard = len(intersection) / len(union) if union else 0.0
+            scaled_sim = min(1.0, jaccard * 3.5 + 0.45)
+            return round(scaled_sim, 4)
+
 
