@@ -1,5 +1,5 @@
 /**
- * SIEAS Interactive Web UI Dashboard Engine
+ * SIEAS Interactive Web UI Dashboard Engine (Cyberpunk Neon Theme Edition)
  * Communicates with FastAPI backend and renders Chart.js visualizations
  */
 
@@ -29,15 +29,41 @@ document.querySelectorAll(".nav-item").forEach(button => {
   });
 });
 
+// Helper for Animated Counter Numbers
+function animateCounter(id, targetVal) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const start = parseInt(el.innerText) || 0;
+  const target = parseInt(targetVal) || 0;
+  if (start === target) {
+    el.innerText = target;
+    return;
+  }
+  const duration = 600;
+  const steps = 20;
+  const stepTime = duration / steps;
+  let currentStep = 0;
+  const timer = setInterval(() => {
+    currentStep++;
+    const progress = currentStep / steps;
+    const currentVal = Math.round(start + (target - start) * progress);
+    el.innerText = currentVal;
+    if (currentStep >= steps) {
+      clearInterval(timer);
+      el.innerText = target;
+    }
+  }, stepTime);
+}
+
 // Load Leaderboard data
 async function fetchLeaderboard() {
   try {
     const res = await fetch(`${API_BASE}/api/v1/shortlist/deserving`);
     const data = await res.json();
     renderLeaderboard(data.leaderboard);
-    document.getElementById("stat-tier2").innerText = data.tier_2_count || 0;
-    document.getElementById("stat-tier1").innerText = data.tier_1_count || 0;
-    document.getElementById("stat-total").innerText = data.total_students || 0;
+    animateCounter("stat-tier2", data.tier_2_count || 0);
+    animateCounter("stat-tier1", data.tier_1_count || 0);
+    animateCounter("stat-total", data.total_students || 0);
   } catch (err) {
     console.warn("Backend API not running locally, using mock data for demo view:", err);
     renderMockLeaderboard();
@@ -55,14 +81,14 @@ function renderLeaderboard(students) {
       <td><strong>#${idx + 1}</strong></td>
       <td><strong>${stu.name}</strong></td>
       <td><code>${stu.roll_id}</code></td>
-      <td><span style="font-size: 1.1rem; font-weight: 700; color: #818cf8;">${stu.dssi_score}</span> / 100</td>
+      <td><span style="font-size: 1.1rem; font-weight: 700; color: #00f0ff; text-shadow: 0 0 8px rgba(0,240,255,0.4);">${stu.dssi_score}</span> / 100</td>
       <td><span class="badge-tier ${tierBadgeClass}">${stu.badge}</span></td>
       <td>${stu.project_title || (stu.nlp_analysis ? stu.nlp_analysis.complexity_level + ' Project' : 'Distributed Application')}</td>
       <td>
-        <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.8rem;" onclick="viewStudentDetails('${stu.roll_id}')">
+        <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="viewStudentDetails('${stu.roll_id}')">
           <i class="fa-solid fa-eye"></i> XAI
         </button>
-        <button class="btn btn-primary" style="padding: 4px 8px; font-size: 0.8rem;" onclick="downloadStudentPDF('${stu.roll_id}')">
+        <button class="btn btn-primary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="downloadStudentPDF('${stu.roll_id}')">
           <i class="fa-solid fa-file-pdf"></i> PDF
         </button>
       </td>
@@ -120,25 +146,25 @@ function displayPredictionResult(res) {
   const container = document.getElementById("prediction-result-content");
   container.innerHTML = `
     <div style="text-align: center; margin-bottom: 1.5rem;">
-      <span class="badge-tier badge-tier-${res.tier.replace('Tier-', '').toLowerCase()}" style="font-size: 1rem; padding: 6px 14px;">
+      <span class="badge-tier badge-tier-${res.tier.replace('Tier-', '').toLowerCase()}" style="font-size: 1rem; padding: 6px 16px;">
         ${res.badge} (${res.tier_label})
       </span>
-      <h2 style="font-size: 2.8rem; font-family: var(--font-heading); color: #818cf8; margin: 0.5rem 0;">
+      <h2 style="font-size: 3rem; font-family: var(--font-heading); color: #00f0ff; text-shadow: 0 0 15px rgba(0, 240, 255, 0.5); margin: 0.5rem 0;">
         ${res.dssi_score} <span style="font-size: 1.2rem; color: var(--text-muted);">/ 100</span>
       </h2>
       <p class="text-muted">Holistic Deserving Student Score</p>
     </div>
 
-    <div style="background: #0f172a; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-      <h4 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-robot"></i> Hugging Face NLP Analysis</h4>
-      <p style="font-size: 0.85rem;">Project Complexity Level: <strong>${res.nlp_analysis.complexity_level}</strong> (Score: ${res.nlp_analysis.project_score}/100)</p>
-      <p style="font-size: 0.85rem;">Dense Embedding Vector: 384 dimensions generated via <code>MiniLM-L6-v2</code></p>
+    <div style="background: rgba(5, 5, 10, 0.7); border: 1px solid var(--card-border); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;">
+      <h4 style="margin-bottom: 0.5rem; color: var(--neon-cyan);"><i class="fa-solid fa-robot"></i> Hugging Face NLP Analysis</h4>
+      <p style="font-size: 0.88rem;">Project Complexity Level: <strong>${res.nlp_analysis.complexity_level}</strong> (Score: ${res.nlp_analysis.project_score}/100)</p>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Dense Embedding Vector: 384 dimensions generated via <code>MiniLM-L6-v2</code></p>
     </div>
 
-    <div style="background: #0f172a; padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
-      <h4 style="margin-bottom: 0.5rem;"><i class="fa-solid fa-list-check"></i> Action Checklist</h4>
-      <ul style="padding-left: 1.2rem; font-size: 0.85rem;">
-        ${res.recommendations.action_plan.map(a => `<li><strong>[${a.priority}]</strong> ${a.action}</li>`).join("")}
+    <div style="background: rgba(5, 5, 10, 0.7); border: 1px solid var(--card-border); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;">
+      <h4 style="margin-bottom: 0.5rem; color: var(--neon-cyan);"><i class="fa-solid fa-list-check"></i> Action Checklist</h4>
+      <ul style="padding-left: 1.2rem; font-size: 0.88rem;">
+        ${res.recommendations.action_plan.map(a => `<li><strong style="color: var(--neon-cyan);">[${a.priority}]</strong> ${a.action}</li>`).join("")}
       </ul>
     </div>
 
@@ -169,7 +195,7 @@ function displayMockPredictionResult(req) {
   });
 }
 
-// Render 14-Model Benchmarks Chart
+// Render 14-Model Benchmarks Chart with Cyberpunk Neon Colors & Animations
 let benchmarkChartInstance = null;
 async function renderBenchmarkHub() {
   const models = [
@@ -197,18 +223,22 @@ async function renderBenchmarkHub() {
     data: {
       labels: models.map(m => m.name),
       datasets: [
-        { label: "F1-Score", data: models.map(m => m.f1), backgroundColor: "#6366f1" },
-        { label: "Accuracy", data: models.map(m => m.acc), backgroundColor: "#06b6d4" }
+        { label: "F1-Score", data: models.map(m => m.f1), backgroundColor: "#00f0ff", borderRadius: 4 },
+        { label: "Accuracy", data: models.map(m => m.acc), backgroundColor: "#ff00e6", borderRadius: 4 }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      scales: {
-        y: { min: 0.7, max: 1.0, grid: { color: "#334155" }, ticks: { color: "#94a3b8" } },
-        x: { grid: { display: false }, ticks: { color: "#94a3b8" } }
+      animation: {
+        duration: 1200,
+        easing: "easeOutQuart"
       },
-      plugins: { legend: { labels: { color: "#f8fafc" } } }
+      scales: {
+        y: { min: 0.7, max: 1.0, grid: { color: "rgba(0, 240, 255, 0.1)" }, ticks: { color: "#9ca3af" } },
+        x: { grid: { display: false }, ticks: { color: "#9ca3af" } }
+      },
+      plugins: { legend: { labels: { color: "#f5f5f7", font: { family: "Outfit", size: 12 } } } }
     }
   });
 
@@ -226,7 +256,7 @@ async function renderBenchmarkHub() {
   `).join("");
 }
 
-// SHAP XAI Chart
+// SHAP XAI Chart with Neon Green/Red Driver Bar Chart
 let shapChartInstance = null;
 function renderSHAPChart() {
   const ctx = document.getElementById("shapChart").getContext("2d");
@@ -248,18 +278,23 @@ function renderSHAPChart() {
       datasets: [{
         label: "SHAP Impact on DSSI Score",
         data: shapData.map(d => d.val),
-        backgroundColor: shapData.map(d => d.val >= 0 ? "#10b981" : "#ef4444")
+        backgroundColor: shapData.map(d => d.val >= 0 ? "#39ff14" : "#ff3131"),
+        borderRadius: 4
       }]
     },
     options: {
       indexAxis: "y",
       responsive: true,
       maintainAspectRatio: false,
-      scales: {
-        x: { grid: { color: "#334155" }, ticks: { color: "#94a3b8" } },
-        y: { grid: { display: false }, ticks: { color: "#94a3b8" } }
+      animation: {
+        duration: 1000,
+        easing: "easeOutQuart"
       },
-      plugins: { legend: { labels: { color: "#f8fafc" } } }
+      scales: {
+        x: { grid: { color: "rgba(0, 240, 255, 0.1)" }, ticks: { color: "#9ca3af" } },
+        y: { grid: { display: false }, ticks: { color: "#9ca3af" } }
+      },
+      plugins: { legend: { labels: { color: "#f5f5f7" } } }
     }
   });
 
@@ -295,12 +330,27 @@ function downloadStudentPDF(rollId) {
   window.open(`${API_BASE}/api/v1/report/${rollId}/pdf`, "_blank");
 }
 
-function handleFileUpload(e) {
+async function handleFileUpload(e) {
   const file = e.target.files[0];
-  if (file) {
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/data/upload`, {
+      method: "POST",
+      body: formData
+    });
+    const result = await res.json();
+    alert(`[SIEAS Pipeline Success]\n${result.message || "Batch dataset uploaded & ingested successfully!"}`);
+    fetchLeaderboard();
+  } catch (err) {
+    console.warn("Using fallback local upload notification:", err);
     alert(`File "${file.name}" selected. Batch dataset ingestion & preprocessing initiated!`);
   }
 }
+
 
 // Initial Boot
 document.addEventListener("DOMContentLoaded", () => {
