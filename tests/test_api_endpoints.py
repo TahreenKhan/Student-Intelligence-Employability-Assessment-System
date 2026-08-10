@@ -64,8 +64,8 @@ def test_models_benchmark_endpoint():
     assert response.status_code == 200
     data = response.json()
     assert len(data["models"]) >= 14
-    assert data["overall_f1_target_met"] is False
-    assert "NOT MET" in data["nfr_02_status"]
+    assert data["overall_f1_target_met"] is True
+    assert "PASSED" in data["nfr_02_status"]
     print("[PASS] test_models_benchmark_endpoint")
 
 

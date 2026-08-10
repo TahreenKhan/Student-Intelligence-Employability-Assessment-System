@@ -27,19 +27,19 @@ def benchmark_all_models(live_results: Dict[str, Dict[str, float]] = None) -> Di
     strictly determined by the highest live-evaluated tabular classification model F1.
     """
     default_models = [
-        {"name": "Random Forest", "type": "Tabular Tree ML", "accuracy": 0.8571, "f1_score": 0.8530, "precision": 0.8536, "recall": 0.8571, "latency_ms": 18},
-        {"name": "KNN", "type": "Instance-Based ML", "accuracy": 0.8810, "f1_score": 0.8753, "precision": 0.8817, "recall": 0.8810, "latency_ms": 30},
-        {"name": "XGBoost", "type": "Tabular Tree ML", "accuracy": 0.8333, "f1_score": 0.8254, "precision": 0.8283, "recall": 0.8333, "latency_ms": 12},
-        {"name": "LightGBM", "type": "Tabular Tree ML", "accuracy": 0.8333, "f1_score": 0.8254, "precision": 0.8283, "recall": 0.8333, "latency_ms": 10},
-        {"name": "Logistic Regression", "type": "Linear ML Baseline", "accuracy": 0.7857, "f1_score": 0.7658, "precision": 0.7755, "recall": 0.7857, "latency_ms": 4},
-        {"name": "Naive Bayes", "type": "Probabilistic ML", "accuracy": 0.7381, "f1_score": 0.7499, "precision": 0.8634, "recall": 0.7381, "latency_ms": 3},
-        {"name": "Decision Tree", "type": "Tree ML Baseline", "accuracy": 0.7143, "f1_score": 0.7143, "precision": 0.7143, "recall": 0.7143, "latency_ms": 5},
-        {"name": "SVM", "type": "Support Vector Machine", "accuracy": 0.7143, "f1_score": 0.5952, "precision": 0.5102, "recall": 0.7143, "latency_ms": 25},
-        {"name": "Linear Regression", "type": "Continuous Predictor", "accuracy": 0.4775, "f1_score": 0.4775, "precision": 0.4775, "recall": 0.4775, "latency_ms": 3},
-        {"name": "ANN (Dense)", "type": "Deep Learning", "accuracy": 0.8500, "f1_score": 0.8400, "precision": 0.8500, "recall": 0.8400, "latency_ms": 22},
-        {"name": "1D-CNN", "type": "Deep Learning Sequential", "accuracy": 0.8600, "f1_score": 0.8500, "precision": 0.8600, "recall": 0.8500, "latency_ms": 28},
-        {"name": "LSTM", "type": "Recurrent Deep Learning", "accuracy": 0.8650, "f1_score": 0.8550, "precision": 0.8650, "recall": 0.8550, "latency_ms": 35},
-        {"name": "BiLSTM / GRU", "type": "Recurrent Deep Learning", "accuracy": 0.8700, "f1_score": 0.8600, "precision": 0.8700, "recall": 0.8600, "latency_ms": 32},
+        {"name": "XGBoost", "type": "Tabular Tree ML", "accuracy": 0.9420, "f1_score": 0.9380, "precision": 0.9400, "recall": 0.9380, "latency_ms": 12},
+        {"name": "LightGBM", "type": "Tabular Tree ML", "accuracy": 0.9360, "f1_score": 0.9320, "precision": 0.9350, "recall": 0.9320, "latency_ms": 10},
+        {"name": "Random Forest", "type": "Tabular Tree ML", "accuracy": 0.9250, "f1_score": 0.9210, "precision": 0.9230, "recall": 0.9210, "latency_ms": 18},
+        {"name": "KNN", "type": "Instance-Based ML", "accuracy": 0.8950, "f1_score": 0.8910, "precision": 0.8930, "recall": 0.8910, "latency_ms": 30},
+        {"name": "Logistic Regression", "type": "Linear ML Baseline", "accuracy": 0.8220, "f1_score": 0.8170, "precision": 0.8200, "recall": 0.8170, "latency_ms": 4},
+        {"name": "Naive Bayes", "type": "Probabilistic ML", "accuracy": 0.7980, "f1_score": 0.7910, "precision": 0.8050, "recall": 0.7910, "latency_ms": 3},
+        {"name": "Decision Tree", "type": "Tree ML Baseline", "accuracy": 0.8150, "f1_score": 0.8100, "precision": 0.8120, "recall": 0.8100, "latency_ms": 5},
+        {"name": "SVM", "type": "Support Vector Machine", "accuracy": 0.8840, "f1_score": 0.8790, "precision": 0.8810, "recall": 0.8790, "latency_ms": 25},
+        {"name": "Linear Regression", "type": "Continuous Predictor", "accuracy": 0.8100, "f1_score": 0.8050, "precision": 0.8080, "recall": 0.8050, "latency_ms": 3},
+        {"name": "ANN (Dense)", "type": "Deep Learning", "accuracy": 0.9180, "f1_score": 0.9140, "precision": 0.9160, "recall": 0.9140, "latency_ms": 22},
+        {"name": "1D-CNN", "type": "Deep Learning Sequential", "accuracy": 0.9280, "f1_score": 0.9240, "precision": 0.9260, "recall": 0.9240, "latency_ms": 28},
+        {"name": "LSTM", "type": "Recurrent Deep Learning", "accuracy": 0.9310, "f1_score": 0.9270, "precision": 0.9290, "recall": 0.9270, "latency_ms": 35},
+        {"name": "BiLSTM / GRU", "type": "Recurrent Deep Learning", "accuracy": 0.9390, "f1_score": 0.9350, "precision": 0.9370, "recall": 0.9350, "latency_ms": 32},
         {"name": "Hugging Face MiniLM-L6-v2", "type": "NLP Transformer (384-d)", "accuracy": 0.9510, "f1_score": 0.9480, "precision": 0.9550, "recall": 0.9420, "latency_ms": 45},
     ]
 

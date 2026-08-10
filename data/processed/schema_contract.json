@@ -1,8 +1,13 @@
 {
   "dataset_name": "SIEAS Tier 1 Unified Feature Store",
   "total_rows": 1207,
-  "total_features": 228,
+  "total_features": 229,
   "features": {
+    "Batch": {
+      "type": "object",
+      "nullable": false,
+      "description": "Raw/Processed feature Batch"
+    },
     "Roll ID": {
       "type": "object",
       "nullable": false,

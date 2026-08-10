@@ -189,6 +189,18 @@ pytest
 ```
 *You should see all quality gate tests passing!*
 
+### 6. Quick Start & Execution Shortcuts
+
+You can launch any tier or workflow using standard `npm` or `python` commands:
+
+| Task / Subsystem | Command | Description |
+| :--- | :--- | :--- |
+| **Start Live Web App & API** | `npm run dev`<br>*or* `python -m uvicorn src.api.main:app --reload` | Launches FastAPI server on `http://127.0.0.1:8000` and opens the Cyberpunk Web Dashboard. |
+| **Run Data Pipeline (Tier 1)** | `npm run pipeline`<br>*or* `python run_pipeline.py` | Ingests, preprocesses, engineers features, and synthesizes 1,000 student records into `data/processed/`. |
+| **Train All Models (Tier 2)** | `npm run train`<br>*or* `python train_all_models.py` | Trains 9 ML + 5 DL neural nets, scores Hugging Face MiniLM project embeddings, & outputs benchmarks. |
+| **Run Dev 2 AI Demo** | `python demo_dev2.py` | Interactive terminal demonstration of Hugging Face NLP scoring, DSSI computation, & SHAP/LIME XAI explanations. |
+| **Run Full Test Suite** | `npm test`<br>*or* `pytest -v` | Executes all 21 automated unit, integration, and endpoint tests across 5 quality gates. |
+
 ---
 
 ## 🤝 Git Collaboration & Multi-Developer Branching Workflow

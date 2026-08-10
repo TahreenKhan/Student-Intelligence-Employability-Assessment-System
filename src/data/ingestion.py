@@ -134,7 +134,7 @@ def extract_pdf_resume_text(pdf_path: str) -> str:
 
     text_content = []
     try:
-        import pypdf
+        import pypdf  # type: ignore
         reader = pypdf.PdfReader(pdf_path)
         for page in reader.pages:
             text = page.extract_text()
@@ -143,7 +143,7 @@ def extract_pdf_resume_text(pdf_path: str) -> str:
     except Exception as e:
         logger.warning(f"Error reading PDF with pypdf: {e}. Attempting basic fallback with pdfplumber.")
         try:
-            import pdfplumber
+            import pdfplumber  # type: ignore
             with pdfplumber.open(pdf_path) as pdf:
                 for page in pdf.pages:
                     text = page.extract_text()

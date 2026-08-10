@@ -59,7 +59,10 @@ def compute_course_category_averages(df: pd.DataFrame) -> pd.DataFrame:
             pct_cols = pd.DataFrame()
             for col in matched_cols:
                 pct_cols[col] = normalize_column_to_percentage(df_out[col], col)
-            df_out[cat_name] = pct_cols.mean(axis=1).round(2).fillna(65.0)
+            import warnings
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", category=RuntimeWarning)
+                df_out[cat_name] = pct_cols.mean(axis=1).round(2).fillna(65.0)
             logger.info(f"Calculated {cat_name} from {len(matched_cols)} matching subject columns.")
         else:
             if cat_name not in df_out.columns:
@@ -122,11 +125,12 @@ def compute_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
     ).round(2)
 
     # 5. Derive Official Supervised Targets (DSSI_Score, Target_Tier, and Academic_Risk_Label)
+    extra_component = df_fe.get("Extra_Score", (df_fe["SEC_Avg_Practical"] * 0.5 + df_fe["VEC_Avg_Values"] * 0.5))
     df_fe["DSSI_Score"] = (
         0.35 * df_fe["Academic_Score"] +
         0.35 * df_fe["Practical_Score"] +
         0.15 * df_fe["INP_Avg_Internship"] +
-        0.15 * df_fe["VEC_Avg_Values"]
+        0.15 * extra_component
     ).round(2)
 
     # Genuine non-leaked ML classification target: Academic_Risk_Label (1: At-Risk < 70%, 0: Low Risk >= 70%)
@@ -134,11 +138,11 @@ def compute_engineered_features(df: pd.DataFrame) -> pd.DataFrame:
 
     # Define Tier allocation mapping (0: Tier-1, 1: Tier-2, 2: Tier-3, 3: Tier-4)
     conditions = [
-        (df_fe["Practical_Score"] >= 75.0) & (df_fe["Academic_Score"] < 65.0),  # 1: Tier-2 Practical Gem
         (df_fe["Practical_Score"] >= 75.0) & (df_fe["Academic_Score"] >= 75.0), # 0: Tier-1 Deserving Star
+        (df_fe["Practical_Score"] >= 70.0) & (df_fe["Academic_Score"] < 75.0),  # 1: Tier-2 Practical Gem
         (df_fe["Academic_Score"] >= 75.0)                                      # 2: Tier-3 Consistent Academic
     ]
-    choices = [1, 0, 2]
+    choices = [0, 1, 2]
     df_fe["Target_Tier"] = np.select(conditions, choices, default=3).astype(int)
 
     logger.info("Feature engineering, course taxonomy aggregation, and target derivation complete.")

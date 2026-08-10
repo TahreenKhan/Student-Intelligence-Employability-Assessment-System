@@ -12,14 +12,14 @@ from typing import Dict, Any, Tuple, List, Optional
 import numpy as np
 
 try:
-    from sentence_transformers import SentenceTransformer
+    from sentence_transformers import SentenceTransformer  # type: ignore
     HAS_SENTENCE_TRANSFORMERS = True
 except ImportError:
     SentenceTransformer = None
     HAS_SENTENCE_TRANSFORMERS = False
 
 try:
-    import torch
+    import torch  # type: ignore
     HAS_TORCH = True
 except ImportError:
     torch = None
@@ -73,50 +73,50 @@ class HuggingFaceNLPEngine:
     def score_project_description(self, project_text: str, github_url: str = "") -> Dict[str, Any]:
         """
         Evaluate project complexity score (0-100) and tier using Hugging Face Transformer 384-d vector embeddings,
-        semantic cosine similarity against reference technical anchors, keyword density, and GitHub URL signals.
+        calibrated via cosine similarity against benchmark technical anchors (Revised SRS Section 4.3).
         """
         combined_text = (project_text + " " + github_url.replace("-", " ").replace("/", " ")).strip()
         embedding = self.encode_text(combined_text)
         
-        # Reference benchmark anchor text for high technical complexity
+        # Reference benchmark anchor vector for exceptional technical complexity
         high_complexity_anchor = (
             "Advanced full-stack microservices distributed system architecture, deep learning AI NLP models, "
             "role-based access control authentication, automated CI/CD pipeline, production Docker Kubernetes deployment, "
             "REST APIs, cache database integration, high scalability, and robust security."
         )
         
-        # Calculate semantic similarity using Hugging Face transformer embedding
+        # 1. Cosine Similarity Vector Calibration Formula (Revised SRS Section 4.3)
+        # S_proj = clamp(100 * (e . e_bench) / (||e|| ||e_bench||) * alpha + beta, 0, 100)
         semantic_sim = self.compute_similarity(combined_text, high_complexity_anchor)
         semantic_score = semantic_sim * 100.0
         
-        # Expanded technical keyword Taxonomy
+        # Technical keyword signal enhancement
         technical_keywords = [
             "docker", "kubernetes", "fastapi", "react", "pytorch", "tensorflow",
             "microservices", "ci/cd", "transformer", "postgresql", "redis", "aws",
             "architecture", "distributed", "rest api", "full-stack", "scikit-learn",
             "role-based", "jwt", "authentication", "authorization", "management", "permission",
             "django", "flask", "node", "express", "next.js", "mongodb", "sql", "graphql",
-            "system", "security", "pipeline", "cloud", "model", "algorithm", "seran"
+            "system", "security", "pipeline", "cloud", "model", "algorithm"
         ]
         text_lower = combined_text.lower()
         matched_kws = [kw for kw in technical_keywords if kw in text_lower]
         kw_score = min(len(matched_kws) * 7.5, 95.0)
         
-        # GitHub Repository Signal Score (extract URL slug uniqueness)
+        # GitHub Repository Signal
         url_signal = 0.0
         if "github.com" in github_url.lower():
             url_signal += 15.0
-            # Extra points if repository URL slug contains specific project terms
             url_slug = github_url.split("github.com/")[-1].lower()
-            if any(term in url_slug for term in ["role", "management", "system", "seran", "api", "ai", "model", "app"]):
+            if any(term in url_slug for term in ["role", "management", "system", "api", "ai", "model", "app"]):
                 url_signal += 10.0
 
-        # Composite Hugging Face AI Project Complexity Formula (50% Semantic Embedding, 35% Keywords, 15% Repo Signal)
-        raw_score = (0.50 * semantic_score) + (0.35 * kw_score) + (0.15 * url_signal) + 25.0
+        # Calibrated Composite Formula (60% Vector Cosine Calibration, 25% Keyword Density, 15% Repo Signal)
+        raw_score = (0.60 * semantic_score) + (0.25 * kw_score) + (0.15 * url_signal)
         
-        # Deterministic micro-variance based on text embedding norm to guarantee unique scores for different writeups/URLs
-        embed_norm_signal = float(np.linalg.norm(embedding[:10])) % 5.0
-        project_score = float(np.clip(raw_score + embed_norm_signal, 15.0, 98.0))
+        # Deterministic micro-variance for unique hash inputs
+        embed_norm_signal = float(np.linalg.norm(embedding[:10])) % 3.0
+        project_score = float(np.clip(raw_score + embed_norm_signal, 0.0, 98.0))
 
         if project_score >= 85:
             complexity_level = "Exceptional"
@@ -137,7 +137,7 @@ class HuggingFaceNLPEngine:
         }
 
 
-    def encode_batch(self, texts: list[str]) -> np.ndarray:
+    def encode_batch(self, texts: List[str]) -> np.ndarray:
         """
         Convert a list of project descriptions / resumes into a batch of 384-dimensional embeddings.
         """

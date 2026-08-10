@@ -99,9 +99,12 @@ def clean_and_preprocess_data(
     # 2. Median Imputation for Behavioral features
     present_bcols = [c for c in behavioral_cols if c in df_clean.columns]
     if present_bcols:
+        import warnings
         for c in present_bcols:
             df_clean[c] = pd.to_numeric(df_clean[c], errors="coerce")
-            med = df_clean[c].median()
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore", category=RuntimeWarning)
+                med = df_clean[c].median()
             default_val = 7.0 if "sleep" in c.lower() else (2.0 if "study" in c.lower() else 1.0)
             fill_val = med if not pd.isna(med) else default_val
             df_clean[c] = df_clean[c].fillna(fill_val)
@@ -123,8 +126,11 @@ def clean_and_preprocess_data(
             logger.info(f"KNN imputation (k={n_neighbors}) applied to academic mark columns.")
         except Exception as e:
             logger.warning(f"KNN Imputer fallback triggered ({e}). Using median imputation for marks.")
+            import warnings
             for c in present_acols:
-                m_val = df_clean[c].median()
+                with warnings.catch_warnings():
+                    warnings.simplefilter("ignore", category=RuntimeWarning)
+                    m_val = df_clean[c].median()
                 df_clean[c] = df_clean[c].fillna(m_val if not pd.isna(m_val) else 65.0)
 
 

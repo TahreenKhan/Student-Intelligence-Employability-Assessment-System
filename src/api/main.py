@@ -19,12 +19,15 @@ try:
     from fastapi.staticfiles import StaticFiles
     from pydantic import BaseModel, Field
 except (ImportError, ModuleNotFoundError):
-    # Safe fallbacks for linters and standalone environments
-    from starlette.applications import Starlette as FastAPI  # type: ignore
+    from starlette.applications import Starlette
     from starlette.exceptions import HTTPException  # type: ignore
     from starlette.middleware.cors import CORSMiddleware  # type: ignore
     from starlette.responses import Response, RedirectResponse  # type: ignore
     from starlette.staticfiles import StaticFiles  # type: ignore
+
+    class FastAPI(Starlette):  # type: ignore
+        def __init__(self, title: str = "", version: str = "", description: str = "", **kwargs):
+            super().__init__(**kwargs)
 
 
     class BaseModel:  # type: ignore
@@ -74,7 +77,7 @@ app.add_middleware(
 # Initialize engines
 nlp_engine = HuggingFaceNLPEngine()
 xai_engine = ExplainableAIEngine()
-intervention_engine = PersonalizedInterventionEngine(risk_threshold=50.0)
+intervention_engine = PersonalizedInterventionEngine(critical_threshold=50.0, moderate_threshold=70.0)
 
 from src.data.ingestion import load_student_data
 from src.data.preprocessing import clean_and_preprocess_data
@@ -108,7 +111,7 @@ def load_initial_student_database() -> List[Dict[str, Any]]:
                 proj = round((sec * 0.6) + (inp * 0.4), 2)
                 intern = round(inp, 2)
                 extra = round((sec * 0.5) + (vec * 0.5), 2)
-                acad = round((dsc + sec + aec + vec) / 4.0, 2)
+                acad = round((0.4 * dsc) + (0.3 * aec) + (0.3 * vec), 2)
 
                 dssi_res = compute_dssi(
                     acad_score=acad,
@@ -329,7 +332,7 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                 proj = _find_col_val(row, ["proj_score", "project_score", "project"], round((sec * 0.6) + (inp * 0.4), 2))
                 intern = _find_col_val(row, ["intern_score", "internship"], round(inp, 2))
                 extra = _find_col_val(row, ["extra_score", "extracurricular"], round((sec * 0.5) + (vec * 0.5), 2))
-                acad = round((dsc + sec + aec + vec) / 4.0, 2)
+                acad = round((0.4 * dsc) + (0.3 * aec) + (0.3 * vec), 2)
 
                 dssi_res = compute_dssi(acad_score=acad, proj_score=proj, intern_score=intern, extra_score=extra)
 
@@ -460,8 +463,8 @@ def predict_single_student(req: SingleStudentPredictRequest) -> Dict[str, Any]:
     nlp_result = nlp_engine.score_project_description(req.project_description, req.github_url)
     proj_score = nlp_result["project_score"]
 
-    # 2. Composite Academic Score
-    acad_score = (req.dsc_core_score + req.sec_skill_score + req.aec_ability_score + req.vec_value_score) / 4.0
+    # 2. Composite Academic Score (SRS Formula: 0.4*DSC + 0.3*AEC + 0.3*VEC)
+    acad_score = round((0.4 * req.dsc_core_score) + (0.3 * req.aec_ability_score) + (0.3 * req.vec_value_score), 2)
 
     # 3. Compute DSSI
     dssi_result = compute_dssi(
@@ -492,7 +495,12 @@ def predict_single_student(req: SingleStudentPredictRequest) -> Dict[str, Any]:
         "VEC_Avg": req.vec_value_score,
         "Project_Score": proj_score
     }
-    recs = intervention_engine.generate_recommendations(grades_dict, student_name=req.name)
+    recs = intervention_engine.generate_recommendations(
+        grades_dict,
+        student_name=req.name,
+        tier=dssi_result["tier"],
+        tier_label=dssi_result["tier_label"]
+    )
 
     student_response = {
         "roll_id": req.roll_id,
@@ -560,7 +568,12 @@ def download_pdf_report(roll_id: str) -> Response:
     if not student:
         raise HTTPException(status_code=404, detail=f"Student with roll_id '{roll_id}' not found")
 
-    recs = intervention_engine.generate_recommendations(student.get("scores", {}), student.get("name", "Student"))
+    recs = intervention_engine.generate_recommendations(
+        student.get("scores", {}),
+        student.get("name", "Student"),
+        tier=student.get("tier", "Tier-4"),
+        tier_label=student.get("tier_label", "Needs Support")
+    )
     student["action_plan"] = recs.get("action_plan", [])
     pdf_bytes = generate_student_pdf_report(student)
 

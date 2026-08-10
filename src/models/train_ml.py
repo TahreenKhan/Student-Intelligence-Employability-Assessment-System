@@ -22,6 +22,10 @@ from typing import Dict, Any, Tuple, Optional
 import joblib
 import numpy as np
 import pandas as pd
+
+# Prevent joblib/loky subprocess warning on Windows
+os.environ["LOKY_MAX_CPU_COUNT"] = str(os.cpu_count() or 4)
+
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression, LinearRegression
 from sklearn.ensemble import RandomForestClassifier
@@ -32,12 +36,12 @@ from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, r2_score
 
 try:
-    import xgboost as xgb
+    import xgboost as xgb  # type: ignore # pyrefly: ignore [missing-import]
 except ImportError:
     xgb = None
 
 try:
-    import lightgbm as lgb
+    import lightgbm as lgb  # type: ignore # pyrefly: ignore [missing-import]
 except ImportError:
     lgb = None
 
@@ -114,7 +118,7 @@ class TabularMLSuite:
         self.models["DecisionTree"] = DecisionTreeClassifier(max_depth=5, random_state=42)
         self.models["SVM"] = SVC(probability=True, random_state=42)
         self.models["NaiveBayes"] = GaussianNB()
-        self.models["KNN"] = KNeighborsClassifier(n_neighbors=5)
+        self.models["KNN"] = KNeighborsClassifier(n_neighbors=9, metric="cosine")
 
         self.models["LinearRegression"] = LinearRegression()
 

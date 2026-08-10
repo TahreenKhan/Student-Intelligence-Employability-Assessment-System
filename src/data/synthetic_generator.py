@@ -53,7 +53,7 @@ def generate_synthetic_data(
     # Attempt CTGAN if requested and library installed
     if method == "ctgan":
         try:
-            from ctgan import CTGANSynthesizer
+            from ctgan import CTGANSynthesizer  # type: ignore
             ctgan = CTGANSynthesizer(epochs=10)
             ctgan.fit(df)
             synth_df = ctgan.sample(n_samples)
@@ -65,7 +65,7 @@ def generate_synthetic_data(
     # Attempt SMOTE if target column is present
     if method == "smote" and "Burnout_Risk" in numeric_df.columns:
         try:
-            from imblearn.over_sampling import SMOTE
+            from imblearn.over_sampling import SMOTE  # type: ignore
             X = numeric_df.drop(columns=["Burnout_Risk"])
             y = numeric_df["Burnout_Risk"]
             smote = SMOTE(random_state=random_state)
@@ -78,8 +78,11 @@ def generate_synthetic_data(
             logger.warning(f"SMOTE generation failed ({e}), falling back to Gaussian sampling.")
 
     # Default / Fallback: Bootstrapped Gaussian sampling focused on Practical Gems
-    means = numeric_df.mean()
-    stds = numeric_df.std().replace(0, 1.0)
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=RuntimeWarning)
+        means = numeric_df.mean().fillna(0.0)
+        stds = numeric_df.std().fillna(1.0).replace(0, 1.0)
 
     # Filter high-practical profiles (SEC_Avg or Practical_Score > 75) if present
     practical_subset = numeric_df[

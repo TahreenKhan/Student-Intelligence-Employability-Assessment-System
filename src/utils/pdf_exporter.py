@@ -13,6 +13,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
+import re
+
+def _clean_pdf_text(text: Any) -> str:
+    """Sanitize text for standard FPDF Helvetica font by removing emojis and non-Latin1 characters."""
+    if text is None:
+        return ""
+    s = str(text)
+    # Remove emojis and non-Latin-1 characters
+    return s.encode("latin-1", "ignore").decode("latin-1").strip()
+
+
 def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
     """
     Generate downloadable PDF byte stream using fpdf2 with Cyberpunk Neon branding.
@@ -33,7 +44,7 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
                 self.set_y(6)
                 self.set_font("Helvetica", "B", 14)
                 self.set_text_color(0, 240, 255)
-                self.cell(0, 7, text="SIEAS AI  |  STUDENT EVALUATION CARD", align="C")
+                self.cell(0, 7, text="SIEAS  |  STUDENT EVALUATION CARD", align="C")
                 self.ln(8)
                 
                 self.set_font("Helvetica", "B", 8.5)
@@ -48,7 +59,7 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
                 self.set_draw_color(0, 240, 255)
                 self.set_line_width(0.5)
                 self.line(10, 280, 200, 280)
-                self.cell(0, 10, text=f"Page {self.page_no()}  |  Confidential SIEAS AI Evaluation Matrix", align="C")
+                self.cell(0, 10, text=f"Page {self.page_no()}  |  Confidential SIEAS Evaluation Matrix", align="C")
 
         pdf = CyberPDF()
         pdf.add_page()
@@ -59,19 +70,19 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
         pdf.set_font("Helvetica", "B", 12)
         pdf.set_text_color(10, 14, 26)
         pdf.cell(0, 7, text="1. Student Profile & Shortlist Index")
-        pdf.ln(6)
+        pdf.ln(8)
 
         pdf.set_draw_color(0, 240, 255)
         pdf.set_line_width(0.8)
         pdf.line(10, pdf.get_y(), 200, pdf.get_y())
         pdf.ln(5)
 
-        roll_id = str(student_data.get("roll_id", "N/A"))
-        name = str(student_data.get("name", "Student"))
-        batch = str(student_data.get("batch", "Batch 2024-25"))
-        dssi = str(student_data.get("dssi_score", "N/A"))
-        tier = str(student_data.get("tier", "N/A"))
-        tier_label = str(student_data.get("tier_label", "Shortlist Status"))
+        roll_id = _clean_pdf_text(student_data.get("roll_id", "N/A"))
+        name = _clean_pdf_text(student_data.get("name", "Student"))
+        batch = _clean_pdf_text(student_data.get("batch", "Batch 2024-25"))
+        dssi = _clean_pdf_text(student_data.get("dssi_score", "N/A"))
+        tier = _clean_pdf_text(student_data.get("tier", "N/A"))
+        tier_label = _clean_pdf_text(student_data.get("tier_label", "Shortlist Status"))
 
         pdf.set_font("Helvetica", "", 10)
         pdf.set_text_color(30, 41, 59)
@@ -102,7 +113,13 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
             pdf.set_fill_color(239, 68, 68) # Red/Coral
             pdf.set_text_color(255, 255, 255)
 
-        badge_text = f"Tier: {tier} ({tier_label})"
+        # Clean tier label string to prevent duplicate closing brackets (e.g. "Practical Gem (Shortlist Alert!)")
+        clean_label = tier_label.strip()
+        if clean_label.startswith("Tier"):
+            badge_text = _clean_pdf_text(clean_label)
+        else:
+            badge_text = _clean_pdf_text(f"Tier: {tier} - {clean_label}")
+
         pdf.cell(95, 7, text=badge_text, align="C", fill=True)
         pdf.ln(13)
 
@@ -110,7 +127,7 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
         pdf.set_font("Helvetica", "B", 12)
         pdf.set_text_color(10, 14, 26)
         pdf.cell(0, 7, text="2. Course Category & Practical Breakdown")
-        pdf.ln(6)
+        pdf.ln(8)
 
         pdf.set_draw_color(0, 240, 255)
         pdf.set_line_width(0.8)
@@ -120,21 +137,21 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
         scores = student_data.get("scores", {})
         pdf.set_font("Helvetica", "", 10)
         pdf.set_text_color(30, 41, 59)
-        pdf.cell(95, 6, text=f"Discipline Core (DSC): {scores.get('DSC_Avg', 'N/A')}%")
-        pdf.cell(95, 6, text=f"Skill Enhancement (SEC): {scores.get('SEC_Avg', 'N/A')}%")
+        pdf.cell(95, 6, text=f"Discipline Core (DSC): {_clean_pdf_text(scores.get('DSC_Avg', 'N/A'))}%")
+        pdf.cell(95, 6, text=f"Skill Enhancement (SEC): {_clean_pdf_text(scores.get('SEC_Avg', 'N/A'))}%")
         pdf.ln(6)
-        pdf.cell(95, 6, text=f"Ability Enhancement (AEC): {scores.get('AEC_Avg', 'N/A')}%")
-        pdf.cell(95, 6, text=f"Value Education (VEC): {scores.get('VEC_Avg', 'N/A')}%")
+        pdf.cell(95, 6, text=f"Ability Enhancement (AEC): {_clean_pdf_text(scores.get('AEC_Avg', 'N/A'))}%")
+        pdf.cell(95, 6, text=f"Value Education (VEC): {_clean_pdf_text(scores.get('VEC_Avg', 'N/A'))}%")
         pdf.ln(6)
-        pdf.cell(95, 6, text=f"Project Score (Hugging Face MiniLM): {scores.get('Project_Score', 'N/A')}%")
-        pdf.cell(95, 6, text=f"Internship Score: {student_data.get('intern_score', 'N/A')}%")
+        pdf.cell(95, 6, text=f"Project Score (Hugging Face MiniLM): {_clean_pdf_text(scores.get('Project_Score', 'N/A'))}%")
+        pdf.cell(95, 6, text=f"Internship Score: {_clean_pdf_text(student_data.get('intern_score', 'N/A'))}%")
         pdf.ln(11)
 
         # 3. Actionable Remedial Intervention Checklist Section
         pdf.set_font("Helvetica", "B", 12)
         pdf.set_text_color(10, 14, 26)
         pdf.cell(0, 7, text="3. Personalized Action & Remedial Intervention Plan")
-        pdf.ln(6)
+        pdf.ln(8)
 
         pdf.set_draw_color(0, 240, 255)
         pdf.set_line_width(0.8)
@@ -145,9 +162,9 @@ def generate_student_pdf_report(student_data: Dict[str, Any]) -> bytes:
         if actions:
             pdf.set_font("Helvetica", "", 9.5)
             for item in actions:
-                cat = item.get("category", "General")
-                act = item.get("action", "")
-                prio = item.get("priority", "Medium")
+                cat = _clean_pdf_text(item.get("category", "General"))
+                act = _clean_pdf_text(item.get("action", ""))
+                prio = _clean_pdf_text(item.get("priority", "Medium"))
 
                 if prio.upper() == "HIGH":
                     pdf.set_text_color(180, 0, 0)

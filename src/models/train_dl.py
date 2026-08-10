@@ -20,17 +20,40 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 try:
-    import torch
-    import torch.nn as nn
-    import torch.optim as optim
+    import torch  # type: ignore # pyrefly: ignore [missing-import]
+    import torch.nn as nn  # type: ignore # pyrefly: ignore [missing-import]
+    import torch.optim as optim  # type: ignore # pyrefly: ignore [missing-import]
     HAS_TORCH = True
 except ImportError:
     torch = None
     HAS_TORCH = False
     logger.warning("PyTorch not installed in active environment. Deep learning modules will run in simulation mode.")
-    class nn:
-        class Module:
+
+    class _DummyLayer:
+        def __init__(self, *args, **kwargs):
             pass
+        def __call__(self, *args, **kwargs):
+            return self
+        def to(self, *args, **kwargs):
+            return self
+
+    class _DummyNN:
+        Module = _DummyLayer
+        Sequential = _DummyLayer
+        Linear = _DummyLayer
+        BatchNorm1d = _DummyLayer
+        ReLU = _DummyLayer
+        Dropout = _DummyLayer
+        Conv1d = _DummyLayer
+        AdaptiveAvgPool1d = _DummyLayer
+        Flatten = _DummyLayer
+        LSTM = _DummyLayer
+        GRU = _DummyLayer
+
+        def __getattr__(self, name):
+            return _DummyLayer
+
+    nn = _DummyNN()
 
 # 1. Multi-Layer ANN
 class TabularANN(nn.Module):
