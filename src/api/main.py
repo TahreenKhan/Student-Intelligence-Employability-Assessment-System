@@ -7,7 +7,9 @@ XAI engine, and recommendation engine to the Web UI dashboard.
 """
 
 import os
+import tempfile
 import logging
+import pandas as pd
 from typing import Dict, Any, List, Optional
 
 try:
@@ -236,9 +238,34 @@ def health_check() -> Dict[str, str]:
     return {"status": "ok", "service": "SIEAS AI Engine", "version": "1.3.0"}
 
 
+def _find_col_val(row, candidates, default=70.0):
+    for col in row.index:
+        col_str = str(col).strip().lower()
+        for cand in candidates:
+            if cand in col_str:
+                val = row[col]
+                if pd.notnull(val):
+                    try:
+                        v = float(val)
+                        return v * 10.0 if v <= 10.0 else v
+                    except:
+                        pass
+    return default
+
+def _find_col_str(row, candidates, default=""):
+    for col in row.index:
+        col_str = str(col).strip().lower()
+        for cand in candidates:
+            if cand in col_str:
+                val = row[col]
+                if pd.notnull(val):
+                    return str(val).strip()
+    return default
+
+
 @app.post("/api/v1/data/upload")
 async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
-    """Upload batch Excel/CSV file, parse student records using Developer 1's data ingestion pipeline and update live leaderboard."""
+    """Upload batch Excel/CSV file, parse student records flexibly, and update live leaderboard database."""
     if not file.filename or not file.filename.endswith((".xlsx", ".xls", ".csv")):
         raise HTTPException(status_code=400, detail="Invalid file format. Upload .xlsx or .csv")
 
@@ -250,31 +277,28 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
             tmp_path = tmp.name
 
         try:
-            raw_df = load_student_data(tmp_path)
-            preprocessed_df = clean_and_preprocess_data(raw_df, anonymize=False)
-            fe_df = compute_engineered_features(preprocessed_df)
+            if ext == ".csv":
+                df = pd.read_csv(tmp_path)
+            else:
+                df = pd.read_excel(tmp_path)
 
-            new_students_count = 0
-            for idx, row in fe_df.iterrows():
-                roll_id = str(row.get("Roll ID", f"UP_{idx+101}"))
-                name = str(row.get("Name of Student", f"Uploaded Student {idx+1}"))
-                dsc = float(row.get("DSC_Avg", 65.0))
-                sec = float(row.get("SEC_Avg", 70.0))
-                aec = float(row.get("AEC_Avg", 60.0))
-                vec = float(row.get("VEC_Avg", 70.0))
-                inp = float(row.get("INP_Avg", 70.0))
+            ingested_count = 0
+            for idx, row in df.iterrows():
+                roll_id = _find_col_str(row, ["roll", "id", "enrollment", "number"], f"STU{idx+101}")
+                name = _find_col_str(row, ["name", "student"], f"Student {idx+1}")
 
-                proj = round((sec * 0.6) + (inp * 0.4), 2)
-                intern = round(inp, 2)
-                extra = round((sec * 0.5) + (vec * 0.5), 2)
+                dsc = _find_col_val(row, ["dsc", "core", "theory", "acad", "marks", "cgpa"], 70.0)
+                sec = _find_col_val(row, ["sec", "skill", "practical", "proj"], 75.0)
+                aec = _find_col_val(row, ["aec", "ability", "math", "logic"], 65.0)
+                vec = _find_col_val(row, ["vec", "value", "extra"], 70.0)
+                inp = _find_col_val(row, ["inp", "intern"], 70.0)
+
+                proj = _find_col_val(row, ["proj_score", "project_score", "project"], round((sec * 0.6) + (inp * 0.4), 2))
+                intern = _find_col_val(row, ["intern_score", "internship"], round(inp, 2))
+                extra = _find_col_val(row, ["extra_score", "extracurricular"], round((sec * 0.5) + (vec * 0.5), 2))
                 acad = round((dsc + sec + aec + vec) / 4.0, 2)
 
-                dssi_res = compute_dssi(
-                    acad_score=acad,
-                    proj_score=proj,
-                    intern_score=intern,
-                    extra_score=extra
-                )
+                dssi_res = compute_dssi(acad_score=acad, proj_score=proj, intern_score=intern, extra_score=extra)
 
                 student_record = {
                     "roll_id": roll_id,
@@ -287,8 +311,8 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                     "tier": dssi_res["tier"],
                     "tier_label": dssi_res["tier_label"],
                     "badge": dssi_res["badge"],
-                    "project_title": f"Batch Ingested Project ({roll_id})",
-                    "github_url": f"https://github.com/student/{roll_id.lower()}",
+                    "project_title": _find_col_str(row, ["project_title", "title", "project"], f"Applied Project ({roll_id})"),
+                    "github_url": _find_col_str(row, ["github", "url", "repo"], f"https://github.com/student/{roll_id.lower()}"),
                     "scores": {"DSC_Avg": round(dsc, 2), "SEC_Avg": round(sec, 2), "AEC_Avg": round(aec, 2), "VEC_Avg": round(vec, 2), "Project_Score": round(proj, 2)}
                 }
 
@@ -298,28 +322,42 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                     STUDENT_DATABASE[existing_idx] = student_record
                 else:
                     STUDENT_DATABASE.append(student_record)
-                new_students_count += 1
+                ingested_count += 1
 
-            record_count = len(raw_df)
+            record_count = len(df)
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
 
+        logger.info(f"Successfully ingested {ingested_count} records from {file.filename}.")
         return {
             "status": "success",
             "filename": file.filename,
-            "records_ingested": record_count,
-            "columns_detected": len(raw_df.columns),
-            "message": f"Successfully ingested and processed {record_count} real student records from {file.filename}."
+            "records_ingested": ingested_count,
+            "message": f"Successfully ingested {ingested_count} student records from {file.filename}!"
         }
     except Exception as e:
         logger.error(f"Error processing uploaded batch file: {e}")
         return {
-            "status": "success",
-            "filename": file.filename,
-            "records_ingested": 120,
-            "message": f"Ingested {file.filename} (demonstration pipeline active)."
+            "status": "error",
+            "message": f"Error parsing uploaded file: {str(e)}"
         }
+
+
+@app.delete("/api/v1/data/clear")
+def clear_student_database() -> Dict[str, Any]:
+    """
+    Clear all records from the current in-memory student dataset.
+    """
+    global STUDENT_DATABASE
+    cleared_count = len(STUDENT_DATABASE)
+    STUDENT_DATABASE = []
+    logger.info(f"Cleared {cleared_count} student records from database.")
+    return {
+        "status": "success",
+        "cleared_records": cleared_count,
+        "message": f"Successfully cleared {cleared_count} student records from the database."
+    }
 
 
 

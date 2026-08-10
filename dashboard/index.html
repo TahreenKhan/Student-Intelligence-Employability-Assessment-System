@@ -59,12 +59,18 @@
       <!-- Top Header -->
       <header class="top-header">
         <div class="header-left">
-          <h1 id="page-title">Deserving Student Leaderboard</h1>
+          <h1 id="page-title">Student Employability Leaderboard</h1>
           <p class="subtitle">Fair 360° student evaluation honoring practical development and academic rigor.</p>
         </div>
         <div class="header-actions">
-          <button class="btn btn-secondary" onclick="fetchLeaderboard()">
-            <i class="fa-solid fa-rotate"></i> Refresh Data
+          <button class="btn btn-secondary" onclick="clearStudentDatabase()" title="Clear all current batch student data">
+            <i class="fa-solid fa-trash-can"></i> Clear Batch
+          </button>
+          <button class="btn btn-secondary" onclick="exportShortlistCSV()" title="Export current filtered list to CSV">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+          <button class="btn btn-secondary" onclick="openComparisonModal()" title="Compare selected candidates side-by-side">
+            <i class="fa-solid fa-code-compare"></i> Compare (<span id="compare-count">0</span>)
           </button>
           <label class="btn btn-primary" for="file-upload">
             <i class="fa-solid fa-file-excel"></i> Batch Upload
@@ -75,60 +81,113 @@
 
       <!-- TAB 1: LEADERBOARD -->
       <section id="tab-leaderboard" class="tab-pane active">
-        <!-- Metric Summary Cards (All 4 SRS Tiers) -->
-        <div class="metrics-grid">
-          <div class="metric-card clickable" data-tier="Tier-1" onclick="filterLeaderboardByTier('Tier-1')" title="Click to filter Tier-1 Deserving Stars">
-            <div class="card-icon icon-star">
-              <i class="fa-solid fa-star"></i>
+        <!-- Top Analytics Row: Metrics Grid + Cohort Donut Chart -->
+        <div class="leaderboard-top-grid">
+          <div class="metrics-grid">
+            <div class="metric-card clickable" data-tier="Tier-1" onclick="filterLeaderboardByTier('Tier-1')" title="Click to filter Tier-1 Deserving Stars">
+              <div class="card-top-row">
+                <div class="card-icon icon-star">
+                  <i class="fa-solid fa-star"></i>
+                </div>
+                <h3 id="stat-tier1" style="font-size: 2.3rem; margin: 0;">0</h3>
+              </div>
+              <div class="metric-details">
+                <span class="label" style="font-weight: 600; color: var(--text-main);">Deserving Stars (Tier-1)</span>
+                <p class="desc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">High Practical + High Academics</p>
+              </div>
             </div>
-            <div class="metric-details">
-              <span class="label">Deserving Stars (Tier-1)</span>
-              <h3 id="stat-tier1">0</h3>
-              <p class="desc">High Practical + High Academics</p>
+
+            <div class="metric-card clickable" data-tier="Tier-2" onclick="filterLeaderboardByTier('Tier-2')" title="Click to filter Tier-2 Practical Gems">
+              <div class="card-top-row">
+                <div class="card-icon icon-gem">
+                  <i class="fa-solid fa-gem"></i>
+                </div>
+                <h3 id="stat-tier2" style="font-size: 2.3rem; margin: 0;">0</h3>
+              </div>
+              <div class="metric-details">
+                <span class="label" style="font-weight: 600; color: var(--text-main);">Practical Gems (Tier-2)</span>
+                <p class="desc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">High Practical + Low/Mod Exam Marks</p>
+              </div>
+            </div>
+
+            <div class="metric-card clickable" data-tier="Tier-3" onclick="filterLeaderboardByTier('Tier-3')" title="Click to filter Tier-3 Consistent Academic">
+              <div class="card-top-row">
+                <div class="card-icon icon-academic">
+                  <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <h3 id="stat-tier3" style="font-size: 2.3rem; margin: 0;">0</h3>
+              </div>
+              <div class="metric-details">
+                <span class="label" style="font-weight: 600; color: var(--text-main);">Consistent Academic (Tier-3)</span>
+                <p class="desc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">High Academics + Low Practical</p>
+              </div>
+            </div>
+
+            <div class="metric-card clickable" data-tier="Tier-4" onclick="filterLeaderboardByTier('Tier-4')" title="Click to filter Tier-4 Needs Support">
+              <div class="card-top-row">
+                <div class="card-icon icon-support">
+                  <i class="fa-solid fa-wrench"></i>
+                </div>
+                <h3 id="stat-tier4" style="font-size: 2.3rem; margin: 0;">0</h3>
+              </div>
+              <div class="metric-details">
+                <span class="label" style="font-weight: 600; color: var(--text-main);">Needs Support (Tier-4)</span>
+                <p class="desc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Low Academics + Low Practical</p>
+              </div>
+            </div>
+
+            <div class="metric-card clickable" data-tier="all" onclick="filterLeaderboardByTier('all')" title="Click to view All Tiers">
+              <div class="card-top-row">
+                <div class="card-icon icon-total">
+                  <i class="fa-solid fa-users"></i>
+                </div>
+                <h3 id="stat-total" style="font-size: 2.3rem; margin: 0;">0</h3>
+              </div>
+              <div class="metric-details">
+                <span class="label" style="font-weight: 600; color: var(--text-main);">Total Evaluated</span>
+                <p class="desc" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">360° Composite Scored</p>
+              </div>
             </div>
           </div>
 
-          <div class="metric-card clickable" data-tier="Tier-2" onclick="filterLeaderboardByTier('Tier-2')" title="Click to filter Tier-2 Practical Gems">
-            <div class="card-icon icon-gem">
-              <i class="fa-solid fa-gem"></i>
+          <!-- Cohort Donut Chart Card -->
+          <div class="content-card donut-card">
+            <div class="card-header" style="margin-bottom: 0.5rem;">
+              <h4><i class="fa-solid fa-chart-pie"></i> Cohort Tier Breakdown</h4>
             </div>
-            <div class="metric-details">
-              <span class="label">Practical Gems (Tier-2)</span>
-              <h3 id="stat-tier2">0</h3>
-              <p class="desc">High Practical + Moderate/Low Exam Marks</p>
-            </div>
-          </div>
-
-          <div class="metric-card clickable" data-tier="Tier-3" onclick="filterLeaderboardByTier('Tier-3')" title="Click to filter Tier-3 Consistent Academic">
-            <div class="card-icon icon-academic">
-              <i class="fa-solid fa-book-bookmark"></i>
-            </div>
-            <div class="metric-details">
-              <span class="label">Consistent Academic (Tier-3)</span>
-              <h3 id="stat-tier3">0</h3>
-              <p class="desc">High Academics + Low Practical</p>
+            <div class="chart-container" style="height: 140px;">
+              <canvas id="cohortDonutChart"></canvas>
             </div>
           </div>
+        </div>
 
-          <div class="metric-card clickable" data-tier="Tier-4" onclick="filterLeaderboardByTier('Tier-4')" title="Click to filter Tier-4 Needs Support">
-            <div class="card-icon icon-support">
-              <i class="fa-solid fa-wrench"></i>
+        <!-- Dynamic DSSI Formula Weighting Slider Bar -->
+        <div class="content-card weight-slider-card" style="margin-bottom: 1.5rem;">
+          <div class="card-header" style="margin-bottom: 0.75rem;">
+            <div>
+              <h3><i class="fa-solid fa-sliders"></i> Custom Score Weight Calculator</h3>
+              <p class="subtitle" style="font-size: 0.82rem;">Adjust how heavily Academic Marks, Projects, Internships, and Extracurriculars count toward student rankings.</p>
             </div>
-            <div class="metric-details">
-              <span class="label">Needs Support (Tier-4)</span>
-              <h3 id="stat-tier4">0</h3>
-              <p class="desc">Low Academics + Low Practical</p>
-            </div>
+            <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="resetDssiWeights()">
+              <i class="fa-solid fa-rotate-left"></i> Reset Defaults (35/35/15/15)
+            </button>
           </div>
-
-          <div class="metric-card clickable active-filter" data-tier="all" onclick="filterLeaderboardByTier('all')" title="Click to view All Tiers">
-            <div class="card-icon icon-total">
-              <i class="fa-solid fa-users"></i>
+          <div class="weight-sliders-grid">
+            <div class="slider-group">
+              <label>Academic Weight: <strong id="val-w-acad">35%</strong></label>
+              <input type="range" id="w-acad" min="10" max="60" value="35" oninput="handleWeightChange()">
             </div>
-            <div class="metric-details">
-              <span class="label">Total Evaluated</span>
-              <h3 id="stat-total">0</h3>
-              <p class="desc">360° Composite Scored</p>
+            <div class="slider-group">
+              <label>Practical Project Weight: <strong id="val-w-proj">35%</strong></label>
+              <input type="range" id="w-proj" min="10" max="60" value="35" oninput="handleWeightChange()">
+            </div>
+            <div class="slider-group">
+              <label>Internship Weight: <strong id="val-w-intern">15%</strong></label>
+              <input type="range" id="w-intern" min="5" max="40" value="15" oninput="handleWeightChange()">
+            </div>
+            <div class="slider-group">
+              <label>Extracurricular Weight: <strong id="val-w-extra">15%</strong></label>
+              <input type="range" id="w-extra" min="5" max="40" value="15" oninput="handleWeightChange()">
             </div>
           </div>
         </div>
@@ -138,9 +197,9 @@
           <div class="card-header">
             <div>
               <h3>DSSI Shortlist & Ranking Table</h3>
-              <p class="subtitle" style="font-size: 0.82rem; margin-top: 2px;">Filter by any of the 4 supported student evaluation tiers or search by name/roll ID.</p>
+              <p class="subtitle" style="font-size: 0.82rem; margin-top: 2px;">Filter by tier, search candidate names, or check rows to compare side-by-side.</p>
             </div>
-            <span class="badge-formula">Formula: 35% Acad + 35% Proj + 15% Intern + 15% Extra</span>
+            <span class="badge-formula" id="formula-badge-display">Formula: 35% Acad + 35% Proj + 15% Intern + 15% Extra</span>
           </div>
 
           <!-- Tier Filter Button Toolbar (All 4 Tiers + Instant Search) -->
@@ -171,6 +230,7 @@
             <table class="data-table">
               <thead>
                 <tr>
+                  <th style="width: 40px; text-align: center;"><input type="checkbox" id="select-all-candidates" onchange="toggleSelectAllCandidates(event)"></th>
                   <th>Rank</th>
                   <th>Student Name</th>
                   <th>Roll ID</th>
@@ -190,15 +250,27 @@
 
       <!-- TAB 2: LIVE PREDICTOR -->
       <section id="tab-predict" class="tab-pane">
+        <!-- Candidate Select Bar for Predictor -->
+        <div class="content-card" style="margin-bottom: 1.5rem; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius);">
+          <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <i class="fa-solid fa-address-card" style="color: var(--neon-cyan); font-size: 1.2rem;"></i>
+            <label for="predictor-student-select" style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">Load Existing Candidate Profile into Predictor:</label>
+          </div>
+          <select id="predictor-student-select" class="form-control-select" style="max-width: 420px; padding: 0.55rem 1rem;" onchange="handlePredictorStudentSelect(event)">
+            <option value="">-- Select Candidate to Auto-Fill --</option>
+          </select>
+        </div>
+
         <div class="grid-2-col">
           <div class="content-card">
             <div class="card-header">
-              <h3>Single Student 360° Evaluation</h3>
+              <h3>Single Student 360° Evaluation Form</h3>
             </div>
             <form id="prediction-form" onsubmit="handlePredictionSubmit(event)">
+              <div class="form-section-title"><i class="fa-solid fa-user-graduate"></i> 1. Candidate Identity & Academic Marks</div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Student Name</label>
+                  <label>Student Full Name</label>
                   <input type="text" id="p-name" value="Siddharth Rao" required>
                 </div>
                 <div class="form-group">
@@ -229,19 +301,20 @@
                 </div>
               </div>
 
+              <div class="form-section-title"><i class="fa-solid fa-diagram-project"></i> 2. Practical Portfolio & NLP Inputs</div>
               <div class="form-row">
                 <div class="form-group">
-                  <label>Internship Score (0-100)</label>
+                  <label>Internship Rating (0-100)</label>
                   <input type="number" id="p-intern" value="85" min="0" max="100" required>
                 </div>
                 <div class="form-group">
-                  <label>Extracurricular Score (0-100)</label>
+                  <label>Extracurricular Rating (0-100)</label>
                   <input type="number" id="p-extra" value="75" min="0" max="100" required>
                 </div>
               </div>
 
               <div class="form-group">
-                <label>Practical Project Writeup (Evaluated via Hugging Face MiniLM)</label>
+                <label>Practical Project Writeup (Graded via Transformer Embeddings)</label>
                 <textarea id="p-project-text" rows="3" required>Developed a distributed microservices streaming platform using FastAPI, Kafka, Redis caching, and Docker Kubernetes orchestration with full CI/CD deployment.</textarea>
               </div>
 
@@ -250,6 +323,7 @@
                 <input type="url" id="p-github" value="https://github.com/sid/fastapi-kafka-stream">
               </div>
 
+              <div class="form-section-title"><i class="fa-solid fa-clock"></i> 3. Behavioral Time Budget & Model Architecture</div>
               <div class="form-row">
                 <div class="form-group">
                   <label>Daily Study Time (Hours)</label>
@@ -261,9 +335,24 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full">
-                <i class="fa-solid fa-microchip"></i> Run NLP Grader & DSSI Evaluation
-              </button>
+              <div class="form-group">
+                <label>Select AI/ML Model Architecture</label>
+                <select id="p-model-select" class="form-control-select">
+                  <option value="hf-xgboost">Hugging Face MiniLM + XGBoost Ensemble (Default)</option>
+                  <option value="random-forest">Random Forest Classifier</option>
+                  <option value="bilstm">BiLSTM / GRU Neural Network</option>
+                  <option value="ann">ANN Dense Deep Learning Suite</option>
+                </select>
+              </div>
+
+              <div class="form-button-group">
+                <button type="submit" class="btn btn-primary btn-flex-grow">
+                  <i class="fa-solid fa-microchip"></i> Run NLP Grader & DSSI Evaluation
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetPredictorForm()">
+                  <i class="fa-solid fa-rotate-left"></i> Reset Form
+                </button>
+              </div>
             </form>
           </div>
 
@@ -321,34 +410,111 @@
 
       <!-- TAB 4: XAI & RECOMMENDATIONS -->
       <section id="tab-xai" class="tab-pane">
+        <!-- Student Selection Bar -->
+        <div class="content-card" style="margin-bottom: 1.5rem; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; border-radius: var(--radius);">
+          <div style="display: flex; align-items: center; gap: 0.8rem;">
+            <i class="fa-solid fa-user-gear" style="color: var(--neon-cyan); font-size: 1.2rem;"></i>
+            <label for="xai-student-select" style="font-weight: 700; color: var(--text-main); font-size: 0.95rem;">Select Candidate to Inspect XAI & Action Plan:</label>
+          </div>
+          <select id="xai-student-select" class="form-control-select" style="max-width: 420px; padding: 0.55rem 1rem;" onchange="handleXaiStudentSelect(event)">
+            <option value="">-- Select Candidate --</option>
+          </select>
+        </div>
+
+        <!-- Student Context Banner -->
+        <div class="content-card xai-student-banner" style="margin-bottom: 1.5rem;">
+          <div class="banner-flex">
+            <div>
+              <span class="text-muted" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">Selected Student Analysis View:</span>
+              <h2 id="xai-student-name" style="color: var(--neon-cyan); margin: 2px 0;">Priya Patel <span id="xai-student-roll" style="font-size: 1rem; color: var(--text-muted); font-family: monospace;">(STU102)</span></h2>
+            </div>
+            <div style="text-align: right;">
+              <span id="xai-student-badge" class="badge-tier badge-tier-1">🌟 Deserving Star</span>
+              <h2 id="xai-student-score" style="font-size: 2.2rem; color: var(--neon-cyan); font-family: var(--font-heading); margin-top: 4px;">88.55 <span style="font-size: 1rem; color: var(--text-muted);">/ 100</span></h2>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2-col">
-          <!-- SHAP Explanations -->
+          <!-- SHAP Explanations & Spider Plot -->
           <div class="content-card">
             <div class="card-header">
               <h3>Explainable AI (SHAP Force Attribution)</h3>
             </div>
-            <p class="text-muted">Breakdown of positive and negative drivers contributing to the student's holistic rating.</p>
-            <div class="chart-container" style="height: 280px;">
+            <p class="text-muted" style="font-size: 0.88rem; margin-bottom: 1rem;">Breakdown of positive (green) and negative (red) drivers contributing to this student's DSSI rating.</p>
+            
+            <div class="chart-container" style="height: 250px;">
               <canvas id="shapChart"></canvas>
             </div>
-            <div id="shap-summary-box" class="info-box">
-              <strong>XAI Narrative:</strong> <span id="shap-summary-text">High project complexity and hands-on skill enhancement (SEC) are major positive factors.</span>
+
+            <div id="shap-summary-box" class="info-box" style="margin-top: 1rem;">
+              <strong><i class="fa-solid fa-quote-left" style="color: var(--neon-cyan);"></i> Plain-English XAI Narrative:</strong>
+              <p id="shap-summary-text" style="font-size: 0.9rem; margin-top: 4px;">High project complexity (+18.4 pts) and hands-on skill enhancement SEC (+14.2 pts) are major positive factors driving high shortlist placement.</p>
+            </div>
+
+            <!-- XAI Feature Impact Points Table -->
+            <div style="margin-top: 1.25rem;">
+              <h4 style="font-size: 0.95rem; margin-bottom: 0.5rem; color: var(--text-main);"><i class="fa-solid fa-list-ol"></i> Exact Feature Impact Points (+ / -)</h4>
+              <table class="data-table" style="font-size: 0.85rem;">
+                <thead>
+                  <tr>
+                    <th>Feature Name</th>
+                    <th>Impact Score</th>
+                    <th>Direction</th>
+                  </tr>
+                </thead>
+                <tbody id="shap-impact-table-body">
+                  <!-- Dynamically loaded -->
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!-- Personalized Interventions -->
+          <!-- Student 360° Radar Plot & Action Checklist -->
           <div class="content-card">
             <div class="card-header">
-              <h3>Personalized Action & Intervention Plan</h3>
+              <h3>360° Skill Radar & Personalized Action Plan</h3>
             </div>
-            <p class="text-muted">Automated remedial suggestions based on the Course Risk Decision Matrix.</p>
+            
+            <!-- Spider / Radar Chart -->
+            <div class="chart-container" style="height: 250px; margin-bottom: 1rem;">
+              <canvas id="studentRadarChart"></canvas>
+            </div>
+
+            <!-- Categorized Action Checklist -->
+            <h4 style="font-size: 0.95rem; color: var(--text-main); margin-bottom: 0.5rem;"><i class="fa-solid fa-list-check"></i> Categorized Intervention Plan</h4>
             <div id="recommendation-list" class="checklist-container">
               <!-- Dynamically populated -->
+            </div>
+
+            <!-- Path to Tier-1 Roadmap Widget -->
+            <div class="roadmap-widget" style="margin-top: 1.5rem; padding: 1rem; background: rgba(5, 5, 10, 0.7); border: 1px solid var(--card-border); border-radius: 10px;">
+              <h4 style="color: var(--neon-gold); font-size: 0.92rem; margin-bottom: 0.4rem;"><i class="fa-solid fa-route"></i> Student Roadmap ("Path to Tier-1")</h4>
+              <div id="tier1-roadmap-content">
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Current Progress to Tier-1 Deserving Star status:</p>
+                <div class="progress-bar-bg" style="background: rgba(255,255,255,0.1); height: 10px; border-radius: 999px; margin: 8px 0;">
+                  <div id="roadmap-progress-fill" style="width: 85%; height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold)); border-radius: 999px;"></div>
+                </div>
+                <span id="roadmap-status-text" style="font-size: 0.82rem; color: var(--neon-cyan);">85% Tier-1 Readiness Achieved. Complete Core DS faculty review to reach 100%.</span>
+              </div>
             </div>
           </div>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Side-by-Side Candidate Comparison Modal -->
+  <div id="comparison-modal" class="modal-backdrop" onclick="closeComparisonModal(event)">
+    <div class="modal-card content-card" onclick="event.stopPropagation()">
+      <div class="card-header">
+        <h3><i class="fa-solid fa-code-compare" style="color: var(--neon-cyan);"></i> Side-by-Side Candidate Comparison</h3>
+        <button class="btn btn-secondary" style="padding: 4px 10px;" onclick="closeComparisonModal(null)">✕ Close</button>
+      </div>
+      <div id="comparison-modal-body" class="comparison-grid">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>

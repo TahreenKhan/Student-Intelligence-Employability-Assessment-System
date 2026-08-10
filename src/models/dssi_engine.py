@@ -19,23 +19,26 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 logger = logging.getLogger(__name__)
 
 
-def get_student_tier(acad_score: float, proj_score: float) -> Tuple[str, str, str]:
+def get_student_tier(acad_score: float, proj_score: float, dssi_score: float = None) -> Tuple[str, str, str]:
     """
     Determine the student's holistic tier and badge description based on 4 quadrants:
-    - Tier-1: High Practical (>=75) + High Academic (>=75)
-    - Tier-2: High Practical (>=75) + Moderate/Low Academic (<75)
-    - Tier-3: Low Practical (<75) + High Academic (>=75)
-    - Tier-4: Low Practical (<75) + Moderate/Low Academic (<75)
+    - Tier-1: High Practical (>=68) + High Academic (>=68)
+    - Tier-2: High Practical (>=68) + Moderate/Low Academic (<68)
+    - Tier-3: Low Practical (<68) + High Academic (>=68)
+    - Tier-4: Low Practical (<68) + Low Academic (<68)
     """
-    if proj_score >= 75.0 and acad_score >= 75.0:
+    acad = float(acad_score)
+    proj = float(proj_score)
+
+    if proj >= 68.0 and acad >= 68.0:
         tier = "Tier-1"
         label = "Deserving Star Talent"
         badge = "🌟 Deserving Star"
-    elif proj_score >= 75.0 and acad_score < 75.0:
+    elif proj >= 68.0 and acad < 68.0:
         tier = "Tier-2"
         label = "Practical Gem (Shortlist Alert!)"
         badge = "💎 Practical Gem"
-    elif proj_score < 75.0 and acad_score >= 75.0:
+    elif proj < 68.0 and acad >= 68.0:
         tier = "Tier-3"
         label = "Consistent Academic"
         badge = "📚 Academic Star"
@@ -75,7 +78,7 @@ def compute_dssi(
     dssi = (0.35 * acad) + (0.35 * proj) + (0.15 * intern) + (0.15 * extra)
     dssi = round(dssi, 2)
 
-    tier, label, badge = get_student_tier(acad, proj)
+    tier, label, badge = get_student_tier(acad, proj, dssi)
 
     return {
         "dssi_score": dssi,

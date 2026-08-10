@@ -103,6 +103,14 @@ def test_pdf_report_endpoint():
     print("[PASS] test_pdf_report_endpoint")
 
 
+def test_clear_data_endpoint():
+    response = client.delete("/api/v1/data/clear")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == "success"
+    print("[PASS] test_clear_data_endpoint")
+
+
 
 if __name__ == "__main__":
     print("Running Gate 4 API Tests...")
