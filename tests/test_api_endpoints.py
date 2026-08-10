@@ -103,6 +103,37 @@ def test_pdf_report_endpoint():
     print("[PASS] test_pdf_report_endpoint")
 
 
+def test_uploaded_files_tracking_and_deletion_endpoint():
+    # 1. Upload dummy file
+    dummy_csv_content = b"Name of Student,Roll ID,DSC_Avg,SEC_Avg\nFileTrack Student A,FT001,85,95\n"
+    up_res = client.post(
+        "/api/v1/data/upload",
+        files={"file": ("track_test.csv", dummy_csv_content, "text/csv")}
+    )
+    assert up_res.status_code == 200
+    up_data = up_res.json()
+    file_id = up_data["file_id"]
+    assert file_id.startswith("file_")
+
+    # 2. Verify file appears in GET /api/v1/data/files
+    files_res = client.get("/api/v1/data/files")
+    assert files_res.status_code == 200
+    files_data = files_res.json()
+    assert any(f["file_id"] == file_id for f in files_data["files"])
+
+    # 3. Delete specific file via DELETE /api/v1/data/files/{file_id}
+    del_res = client.delete(f"/api/v1/data/files/{file_id}")
+    assert del_res.status_code == 200
+    del_data = del_res.json()
+    assert del_data["status"] == "success"
+    assert del_data["deleted_file_id"] == file_id
+
+    # 4. Verify file is removed from registry
+    files_res_after = client.get("/api/v1/data/files").json()
+    assert not any(f["file_id"] == file_id for f in files_res_after["files"])
+    print("[PASS] test_uploaded_files_tracking_and_deletion_endpoint")
+
+
 def test_clear_data_endpoint():
     response = client.delete("/api/v1/data/clear")
     assert response.status_code == 200
@@ -119,6 +150,7 @@ if __name__ == "__main__":
     test_single_student_prediction_endpoint()
     test_models_benchmark_endpoint()
     test_upload_batch_file_endpoint()
+    test_uploaded_files_tracking_and_deletion_endpoint()
     test_explain_endpoint()
     test_pdf_report_endpoint()
     print("All Gate 4 tests passed successfully!")

@@ -76,9 +76,14 @@ def clean_and_preprocess_data(
         cat_keywords = [
             "gender", "region", "fjob", "mjob", "nationality", "student interest"
         ]
+        identity_cols = {
+            "name of student", "roll id", "enrollment no.", "enrollment no",
+            "name", "roll_id", "enrollment_no", "student_name", "batch"
+        }
         categorical_cols = [
             c for c in df_clean.columns
-            if any(k in str(c).lower() for k in cat_keywords) or df_clean[c].dtype == "object"
+            if (any(k in str(c).lower() for k in cat_keywords) or df_clean[c].dtype == "object")
+            and str(c).strip().lower() not in identity_cols
         ]
 
     if academic_cols is None:

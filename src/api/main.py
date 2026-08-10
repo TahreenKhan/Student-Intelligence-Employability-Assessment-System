@@ -203,6 +203,20 @@ def load_initial_student_database() -> List[Dict[str, Any]]:
 
 STUDENT_DATABASE: List[Dict[str, Any]] = load_initial_student_database()
 
+# Tag initial database records with file_id
+for _s in STUDENT_DATABASE:
+    if "file_id" not in _s:
+        _s["file_id"] = "initial_seed"
+    if "record_id" not in _s:
+        _s["record_id"] = f"initial_{_s['roll_id']}"
+
+UPLOADED_FILES: List[Dict[str, Any]] = [{
+    "file_id": "initial_seed",
+    "filename": "data (1).xlsx (Initial)",
+    "upload_time": "Initial Boot",
+    "record_count": len(STUDENT_DATABASE),
+    "roll_ids": [_s["roll_id"] for _s in STUDENT_DATABASE]
+}] if len(STUDENT_DATABASE) > 0 else []
 
 
 # Pydantic Request Models
@@ -227,15 +241,21 @@ class SingleStudentPredictRequest(BaseModel):
 
 @app.get("/")
 def root_redirect() -> RedirectResponse:
-    """Redirect root path to the Web UI dashboard."""
-    return RedirectResponse(url="/dashboard/")
+    """Redirect root path to interactive dashboard interface."""
+    return RedirectResponse(url="/dashboard/index.html")
 
 
 @app.get("/health")
-def health_check() -> Dict[str, str]:
-
-    """Service health and readiness probe."""
-    return {"status": "ok", "service": "SIEAS AI Engine", "version": "1.3.0"}
+def health_check() -> Dict[str, Any]:
+    """Health check endpoint confirming API service and dataset status."""
+    return {
+        "status": "ok",
+        "service": "SIEAS Analytics Platform API",
+        "version": "1.0.0",
+        "students_loaded": len(STUDENT_DATABASE),
+        "uploaded_files_tracked": len(UPLOADED_FILES),
+        "timestamp": pd.Timestamp.now().isoformat()
+    }
 
 
 def _find_col_val(row, candidates, default=70.0):
@@ -265,7 +285,12 @@ def _find_col_str(row, candidates, default=""):
 
 @app.post("/api/v1/data/upload")
 async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
-    """Upload batch Excel/CSV file, parse student records flexibly, and update live leaderboard database."""
+    """
+    Ingest a batch Excel or CSV dataset file into the student database.
+    Integrates Dev 1 ingestion & feature engineering pipeline.
+    """
+    global STUDENT_DATABASE, UPLOADED_FILES
+
     if not file.filename or not file.filename.endswith((".xlsx", ".xls", ".csv")):
         raise HTTPException(status_code=400, detail="Invalid file format. Upload .xlsx or .csv")
 
@@ -276,22 +301,30 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
             tmp.write(content)
             tmp_path = tmp.name
 
+        file_id = f"file_{pd.Timestamp.now().strftime('%Y%m%d_%H%M%S_%f')[:18]}"
+        file_roll_ids: List[str] = []
+
         try:
-            if ext == ".csv":
-                df = pd.read_csv(tmp_path)
-            else:
-                df = pd.read_excel(tmp_path)
+            raw_df = load_student_data(tmp_path)
+            preprocessed_df = clean_and_preprocess_data(raw_df, anonymize=False)
+            fe_df = compute_engineered_features(preprocessed_df)
 
             ingested_count = 0
-            for idx, row in df.iterrows():
-                roll_id = _find_col_str(row, ["roll", "id", "enrollment", "number"], f"STU{idx+101}")
-                name = _find_col_str(row, ["name", "student"], f"Student {idx+1}")
+            for idx, row in fe_df.iterrows():
+                # Extract Roll ID & Name cleanly
+                roll_id = str(row.get("Roll ID", row.get("Enrollment No.", _find_col_str(row, ["roll", "id", "enrollment", "number"], f"STU{idx+101}")))).strip()
+                if roll_id == "nan" or not roll_id:
+                    roll_id = f"STU{idx+101}"
 
-                dsc = _find_col_val(row, ["dsc", "core", "theory", "acad", "marks", "cgpa"], 70.0)
-                sec = _find_col_val(row, ["sec", "skill", "practical", "proj"], 75.0)
-                aec = _find_col_val(row, ["aec", "ability", "math", "logic"], 65.0)
-                vec = _find_col_val(row, ["vec", "value", "extra"], 70.0)
-                inp = _find_col_val(row, ["inp", "intern"], 70.0)
+                name = str(row.get("Name of Student", row.get("Name", _find_col_str(row, ["name", "student"], f"Student {idx+1}")))).strip()
+                if name == "nan" or not name:
+                    name = f"Student {idx+1}"
+
+                dsc = float(row.get("DSC_Avg", _find_col_val(row, ["dsc", "core", "theory", "acad", "marks", "cgpa"], 70.0)))
+                sec = float(row.get("SEC_Avg", _find_col_val(row, ["sec", "skill", "practical", "proj"], 75.0)))
+                aec = float(row.get("AEC_Avg", _find_col_val(row, ["aec", "ability", "math", "logic"], 65.0)))
+                vec = float(row.get("VEC_Avg", _find_col_val(row, ["vec", "value", "extra"], 70.0)))
+                inp = float(row.get("INP_Avg", _find_col_val(row, ["inp", "intern"], 70.0)))
 
                 proj = _find_col_val(row, ["proj_score", "project_score", "project"], round((sec * 0.6) + (inp * 0.4), 2))
                 intern = _find_col_val(row, ["intern_score", "internship"], round(inp, 2))
@@ -301,6 +334,7 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                 dssi_res = compute_dssi(acad_score=acad, proj_score=proj, intern_score=intern, extra_score=extra)
 
                 student_record = {
+                    "record_id": f"{file_id}_{roll_id}",
                     "roll_id": roll_id,
                     "name": name,
                     "acad_score": round(acad, 2),
@@ -311,31 +345,38 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
                     "tier": dssi_res["tier"],
                     "tier_label": dssi_res["tier_label"],
                     "badge": dssi_res["badge"],
-                    "project_title": _find_col_str(row, ["project_title", "title", "project"], f"Applied Project ({roll_id})"),
+                    "project_title": _find_col_str(row, ["project_title", "title", "project"], f"Applied Engineering Project ({roll_id})"),
                     "github_url": _find_col_str(row, ["github", "url", "repo"], f"https://github.com/student/{roll_id.lower()}"),
-                    "scores": {"DSC_Avg": round(dsc, 2), "SEC_Avg": round(sec, 2), "AEC_Avg": round(aec, 2), "VEC_Avg": round(vec, 2), "Project_Score": round(proj, 2)}
+                    "scores": {"DSC_Avg": round(dsc, 2), "SEC_Avg": round(sec, 2), "AEC_Avg": round(aec, 2), "VEC_Avg": round(vec, 2), "Project_Score": round(proj, 2)},
+                    "file_id": file_id,
+                    "source_file": file.filename
                 }
 
-                # Update existing student or add new
-                existing_idx = next((i for i, s in enumerate(STUDENT_DATABASE) if s["roll_id"] == roll_id), None)
-                if existing_idx is not None:
-                    STUDENT_DATABASE[existing_idx] = student_record
-                else:
-                    STUDENT_DATABASE.append(student_record)
+                # Always append to STUDENT_DATABASE tagged with file_id
+                STUDENT_DATABASE.append(student_record)
+                file_roll_ids.append(roll_id)
                 ingested_count += 1
 
-            record_count = len(df)
+            record_count = len(fe_df)
+            UPLOADED_FILES.append({
+                "file_id": file_id,
+                "filename": file.filename,
+                "upload_time": pd.Timestamp.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "record_count": ingested_count,
+                "roll_ids": file_roll_ids
+            })
+
+            return {
+                "status": "success",
+                "message": f"Successfully ingested {ingested_count} student records from '{file.filename}'. Total Database: {len(STUDENT_DATABASE)} students.",
+                "file_id": file_id,
+                "records_ingested": ingested_count,
+                "total_students": len(STUDENT_DATABASE)
+            }
         finally:
             if os.path.exists(tmp_path):
                 os.remove(tmp_path)
 
-        logger.info(f"Successfully ingested {ingested_count} records from {file.filename}.")
-        return {
-            "status": "success",
-            "filename": file.filename,
-            "records_ingested": ingested_count,
-            "message": f"Successfully ingested {ingested_count} student records from {file.filename}!"
-        }
     except Exception as e:
         logger.error(f"Error processing uploaded batch file: {e}")
         return {
@@ -344,14 +385,58 @@ async def upload_batch_file(file: UploadFile = File(...)) -> Dict[str, Any]:
         }
 
 
+@app.get("/api/v1/data/files")
+def get_uploaded_files() -> Dict[str, Any]:
+    """Return list of tracked uploaded batch dataset files."""
+    return {
+        "total_files": len(UPLOADED_FILES),
+        "files": UPLOADED_FILES
+    }
+
+
+@app.delete("/api/v1/data/files/{file_id}")
+def delete_uploaded_file(file_id: str) -> Dict[str, Any]:
+    """Delete a specific uploaded batch file and remove all student records associated with it."""
+    global STUDENT_DATABASE, UPLOADED_FILES
+    file_entry = next((f for f in UPLOADED_FILES if f["file_id"] == file_id), None)
+    if not file_entry:
+        raise HTTPException(status_code=404, detail=f"Uploaded file with ID '{file_id}' not found")
+
+    roll_ids_to_remove = set(file_entry.get("roll_ids", []))
+    initial_count = len(STUDENT_DATABASE)
+
+    if file_id == "initial_seed":
+        STUDENT_DATABASE = [
+            s for s in STUDENT_DATABASE
+            if s.get("file_id") not in (None, "initial_seed", "") and s.get("roll_id") not in roll_ids_to_remove
+        ]
+    else:
+        STUDENT_DATABASE = [
+            s for s in STUDENT_DATABASE
+            if s.get("file_id") != file_id
+        ]
+
+    removed_count = initial_count - len(STUDENT_DATABASE)
+    UPLOADED_FILES = [f for f in UPLOADED_FILES if f["file_id"] != file_id]
+
+    return {
+        "status": "success",
+        "message": f"Successfully removed uploaded file '{file_entry.get('filename')}' and deleted its {removed_count} student records.",
+        "deleted_file_id": file_id,
+        "removed_records": removed_count,
+        "remaining_students": len(STUDENT_DATABASE)
+    }
+
+
 @app.delete("/api/v1/data/clear")
 def clear_student_database() -> Dict[str, Any]:
     """
     Clear all records from the current in-memory student dataset.
     """
-    global STUDENT_DATABASE
+    global STUDENT_DATABASE, UPLOADED_FILES
     cleared_count = len(STUDENT_DATABASE)
     STUDENT_DATABASE = []
+    UPLOADED_FILES = []
     logger.info(f"Cleared {cleared_count} student records from database.")
     return {
         "status": "success",

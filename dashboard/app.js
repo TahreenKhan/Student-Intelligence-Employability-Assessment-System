@@ -46,6 +46,14 @@ document.querySelectorAll(".nav-item").forEach(button => {
   });
 });
 
+// Brand Logo Click Handler to Navigate directly to Dashboard
+function navigateToDashboard() {
+  const leaderboardBtn = document.querySelector('.nav-item[data-tab="tab-leaderboard"]');
+  if (leaderboardBtn) {
+    leaderboardBtn.click();
+  }
+}
+
 // Helper for Animated Counter Numbers
 function animateCounter(id, targetVal) {
   const el = document.getElementById(id);
@@ -115,6 +123,7 @@ function recalculateAllScores() {
   populateXaiStudentDropdown();
   populatePredictorStudentDropdown();
   applyFiltersAndRender();
+  fetchUploadedFiles();
 }
 
 function populateXaiStudentDropdown() {
@@ -324,13 +333,15 @@ function renderLeaderboard(students) {
       </td>
       <td><span class="badge-tier ${tierBadgeClass}">${stu.badge || stu.tier_label || stu.tier}</span></td>
       <td>${stu.project_title || (stu.nlp_analysis ? stu.nlp_analysis.complexity_level + ' Project' : 'Distributed Engineering Project')}</td>
-      <td>
-        <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="viewStudentDetails('${stu.roll_id}')">
-          <i class="fa-solid fa-eye"></i> XAI
-        </button>
-        <button class="btn btn-primary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="downloadStudentPDF('${stu.roll_id}')">
-          <i class="fa-solid fa-file-pdf"></i> PDF
-        </button>
+      <td style="white-space: nowrap;">
+        <div class="action-btn-group">
+          <button class="btn-action-xai" onclick="viewStudentDetails('${stu.roll_id}')" title="View Explainable AI (SHAP) Attribution">
+            <i class="fa-solid fa-eye"></i> XAI
+          </button>
+          <button class="btn-action-pdf" onclick="downloadStudentPDF('${stu.roll_id}')" title="Download Official Student PDF Report">
+            <i class="fa-solid fa-file-pdf"></i> PDF
+          </button>
+        </div>
       </td>
     `;
     tbody.appendChild(tr);
@@ -370,7 +381,7 @@ function toggleSelectAllCandidates(e) {
 
 function openComparisonModal() {
   if (selectedCandidates.size === 0) {
-    alert("Select at least 1 candidate using the checkboxes in the table to compare!");
+    showToast("Select at least 1 candidate using the checkboxes in the table to compare!", "warning", "Selection Required");
     return;
   }
   const modal = document.getElementById("comparison-modal");
@@ -476,7 +487,7 @@ function closeComparisonModal(e) {
 // Bulk CSV Export
 function exportShortlistCSV() {
   if (!currentAllStudents || currentAllStudents.length === 0) {
-    alert("No student data available to export.");
+    showToast("No student data available to export.", "warning", "Export Warning");
     return;
   }
 
@@ -488,25 +499,40 @@ function exportShortlistCSV() {
   const headers = ["Rank", "Roll_ID", "Name", "DSSI_Score", "Tier", "Academic_Score", "Project_Score", "Internship_Score", "Extracurricular_Score", "Project_Title"];
   const rows = filtered.map((s, idx) => [
     idx + 1,
-    `"${s.roll_id}"`,
-    `"${s.name}"`,
-    s.dssi_score,
-    `"${s.tier}"`,
-    s.acad_score || 70,
-    s.proj_score || 80,
-    s.intern_score || 75,
-    s.extra_score || 70,
-    `"${s.project_title || 'Project'}"`
+    s.roll_id || "",
+    s.name || "",
+    s.dssi_score !== undefined ? s.dssi_score : 0,
+    s.tier || "",
+    s.acad_score !== undefined ? s.acad_score : (s.scores ? s.scores.DSC_Avg : 70),
+    s.proj_score !== undefined ? s.proj_score : (s.scores ? s.scores.Project_Score : 75),
+    s.intern_score !== undefined ? s.intern_score : 70,
+    s.extra_score !== undefined ? s.extra_score : 70,
+    s.project_title || "Applied Engineering Project"
   ]);
 
-  const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
-  const encodedUri = encodeURI(csvContent);
+  const escapeCSV = (val) => {
+    if (val === null || val === undefined) return '""';
+    const str = String(val).replace(/"/g, '""');
+    return `"${str}"`;
+  };
+
+  const csvText = [
+    headers.map(escapeCSV).join(","),
+    ...rows.map(row => row.map(escapeCSV).join(","))
+  ].join("\r\n");
+
+  const blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
-  link.setAttribute("href", encodedUri);
-  link.setAttribute("download", `SIEAS_Shortlist_${activeTierFilter}_${new Date().toISOString().slice(0,10)}.csv`);
+  link.href = url;
+  const fileName = `SIEAS_Shortlist_${activeTierFilter}_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.setAttribute("download", fileName);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  showToast(`Successfully exported ${filtered.length} candidate records to CSV!`, "success", "Export Complete");
 }
 
 // Predictor Form Reset & Presets
@@ -881,8 +907,11 @@ function downloadStudentPDF(rollId) {
 }
 
 async function handleFileUpload(e) {
-  const file = e.target.files[0];
+  const fileInput = e.target;
+  const file = fileInput.files[0];
   if (!file) return;
+
+  showToast(`Uploading and processing batch file '${file.name}'...`, "info", "Batch Upload Started");
 
   const formData = new FormData();
   formData.append("file", file);
@@ -893,90 +922,281 @@ async function handleFileUpload(e) {
       body: formData
     });
     const result = await res.json();
-    if (result.status === "success") {
-      alert(`[SIEAS Pipeline Success]\n${result.message || "Batch dataset uploaded & ingested successfully!"}`);
+    
+    // Reset file input value so selecting the same file again triggers onchange
+    fileInput.value = "";
+
+    if (res.ok && result.status === "success") {
+      showToast(result.message || `Successfully ingested records from ${file.name}!`, "success", "Batch Ingested");
       await fetchLeaderboard();
+      await fetchUploadedFiles();
     } else {
-      console.warn("Backend pipeline error, parsing client-side:", result.message);
-      parseFileClientSide(file);
+      showToast(result.detail || result.message || "Error processing uploaded dataset.", "error", "Upload Error");
     }
   } catch (err) {
-    console.warn("Backend API not reachable, parsing file client-side:", err);
-    parseFileClientSide(file);
+    fileInput.value = "";
+    console.error("Backend upload API error:", err);
+    showToast("Could not connect to backend server for file upload.", "error", "Upload Failed");
   }
 }
 
-function parseFileClientSide(file) {
-  const reader = new FileReader();
-  reader.onload = function(evt) {
-    const text = evt.target.result;
-    const lines = text.split("\n").map(l => l.trim()).filter(l => l.length > 0);
-    if (lines.length <= 1) return;
+async function fetchUploadedFiles() {
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/data/files`);
+    const data = await res.json();
+    const files = data.files || [];
 
-    const headers = lines[0].split(",").map(h => h.replace(/["']/g, "").trim().toLowerCase());
-    const newStudents = [];
+    const badge = document.getElementById("uploaded-files-count");
+    if (badge) badge.innerText = files.length;
 
-    for (let i = 1; i < lines.length; i++) {
-      const cols = lines[i].split(",").map(c => c.replace(/["']/g, "").trim());
-      if (cols.length < 2) continue;
-
-      const row = {};
-      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
-
-      const name = row["name"] || row["student name"] || row["name of student"] || `Uploaded Student ${i}`;
-      const roll_id = row["roll_id"] || row["roll id"] || row["roll no"] || row["id"] || `UP_${100+i}`;
-      const acad = parseFloat(row["academic_score"] || row["acad_score"] || row["dsc_avg"] || row["marks"] || 70);
-      const proj = parseFloat(row["project_score"] || row["proj_score"] || row["sec_avg"] || row["project"] || 75);
-      const intern = parseFloat(row["internship_score"] || row["intern_score"] || row["inp_avg"] || 70);
-      const extra = parseFloat(row["extracurricular_score"] || row["extra_score"] || row["vec_avg"] || 70);
-
-      const dssi = (0.35 * acad) + (0.35 * proj) + (0.15 * intern) + (0.15 * extra);
-      let tier, badge;
-      if (proj >= 68 && acad >= 68) { tier = "Tier-1"; badge = "🌟 Deserving Star"; }
-      else if (proj >= 68) { tier = "Tier-2"; badge = "💎 Practical Gem"; }
-      else if (acad >= 68) { tier = "Tier-3"; badge = "📚 Academic Star"; }
-      else { tier = "Tier-4"; badge = "🛠️ Needs Support"; }
-
-      newStudents.push({
-        roll_id, name,
-        acad_score: acad, proj_score: proj, intern_score: intern, extra_score: extra,
-        dssi_score: parseFloat(dssi.toFixed(2)),
-        tier, badge,
-        project_title: row["project_title"] || row["project"] || `Batch Uploaded Project (${roll_id})`,
-        scores: { DSC_Avg: acad, SEC_Avg: proj, AEC_Avg: 65, VEC_Avg: extra, Project_Score: proj }
-      });
+    // 1. Populate Dropdown Menu List
+    const dropList = document.getElementById("dataset-dropdown-list");
+    if (dropList) {
+      if (files.length === 0) {
+        dropList.innerHTML = `
+          <div style="padding: 1rem; text-align: center; color: var(--text-muted); font-size: 0.82rem;">
+            No uploaded datasets tracked.<br>Use <strong>Batch Upload</strong> to add dataset files.
+          </div>
+        `;
+      } else {
+        dropList.innerHTML = files.map(f => `
+          <div class="dropdown-file-item">
+            <div class="file-info-main">
+              <span class="file-name-text" title="${f.filename}">
+                <i class="fa-solid fa-file-excel" style="color: var(--neon-cyan); margin-right: 5px;"></i>${f.filename}
+              </span>
+              <span class="file-meta-text">${f.record_count} records • ${f.upload_time.split(' ')[1] || f.upload_time}</span>
+            </div>
+            <button class="btn-file-delete" onclick="deleteUploadedFile('${f.file_id}', event)" title="Remove '${f.filename}' and its records">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `).join("");
+      }
     }
 
-    if (newStudents.length > 0) {
-      currentAllStudents = [...currentAllStudents, ...newStudents];
-      recalculateAllScores();
-      alert(`[SIEAS Pipeline Success]\nSuccessfully ingested ${newStudents.length} student records from ${file.name}!`);
+    // 2. Populate Modal Table (if modal is open)
+    const tbody = document.getElementById("uploaded-files-tbody");
+    if (tbody) {
+      if (files.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">
+              No uploaded batch datasets tracked yet. Use the <strong>Batch Upload</strong> button to add dataset files.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = files.map(f => `
+          <tr>
+            <td><strong><i class="fa-solid fa-file-excel" style="color: var(--neon-cyan); margin-right: 6px;"></i>${f.filename}</strong></td>
+            <td style="font-family: monospace; font-size: 0.85rem; color: var(--text-muted);">${f.upload_time}</td>
+            <td><span class="badge-tier badge-tier-1" style="font-size: 0.8rem;">${f.record_count} Records</span></td>
+            <td>
+              <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem; color: var(--neon-red); border-color: rgba(255,0,85,0.4);" onclick="deleteUploadedFile('${f.file_id}', event)">
+                <i class="fa-solid fa-trash-can"></i> Remove
+              </button>
+            </td>
+          </tr>
+        `).join("");
+      }
     }
-  };
-  reader.readAsText(file);
+  } catch (err) {
+    console.warn("Could not fetch uploaded files list:", err);
+  }
+}
+
+function toggleDatasetDropdown(e) {
+  if (e) e.stopPropagation();
+  fetchUploadedFiles();
+  const menu = document.getElementById("dataset-dropdown-menu");
+  if (menu) menu.classList.toggle("show");
+}
+
+function openUploadedFilesModal() {
+  fetchUploadedFiles();
+  const modal = document.getElementById("uploaded-files-modal");
+  if (modal) modal.classList.add("active");
+}
+
+function closeUploadedFilesModal(e) {
+  if (!e || e.target.classList.contains("modal-backdrop") || e.target.tagName === "BUTTON" || e.target.innerText === "✕ Close") {
+    const modal = document.getElementById("uploaded-files-modal");
+    if (modal) modal.classList.remove("active");
+  }
 }
 
 async function clearStudentDatabase() {
-  if (!confirm("Are you sure you want to clear the current batch dataset? All student records in the current batch will be removed.")) {
-    return;
-  }
+  const menu = document.getElementById("dataset-dropdown-menu");
+  if (menu) menu.classList.remove("show");
+
+  const ok = await showConfirm(
+    "Are you sure you want to empty the entire student database?\n\nThis will remove all student records from the leaderboard table and clear all uploaded batch datasets. This action cannot be undone.",
+    "Empty Database & Clear Batch",
+    "Confirm Deletion"
+  );
+  if (!ok) return;
 
   try {
     const res = await fetch(`${API_BASE}/api/v1/data/clear`, { method: "DELETE" });
     const result = await res.json();
-    alert(`[SIEAS Batch Clear Success]\n${result.message || "Successfully cleared student dataset!"}`);
+    showToast(result.message || "Successfully cleared student database!", "info", "Database Cleared");
   } catch (err) {
     console.warn("API offline, clearing local client state:", err);
-    alert("Current batch dataset cleared!");
+    showToast("Current batch dataset cleared!", "info", "Database Cleared");
   }
 
   currentAllStudents = [];
   selectedCandidates.clear();
   document.getElementById("compare-count").innerText = "0";
   recalculateAllScores();
+  await fetchUploadedFiles();
+  await fetchLeaderboard();
+}
+
+async function deleteUploadedFile(fileId, event) {
+  if (event) event.stopPropagation();
+
+  const menu = document.getElementById("dataset-dropdown-menu");
+  if (menu) menu.classList.remove("show");
+
+  const ok = await showConfirm(
+    "Are you sure you want to remove this uploaded batch dataset?\n\nThis will remove its associated student records from the leaderboard without deleting other datasets.",
+    "Remove Uploaded Dataset",
+    "Confirm Deletion"
+  );
+  if (!ok) return;
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/data/files/${fileId}`, { method: "DELETE" });
+    const result = await res.json();
+    if (res.ok && result.status === "success") {
+      showToast(result.message || "Dataset removed successfully!", "success", "Dataset Removed");
+      await fetchUploadedFiles();
+      await fetchLeaderboard();
+    } else {
+      showToast(result.detail || result.message || "Could not delete file", "error", "Removal Error");
+    }
+  } catch (err) {
+    console.error("Error deleting uploaded file:", err);
+    showToast("Failed to delete file from backend service.", "error", "Delete Failed");
+  }
+}
+
+// Close Dropdown Menu on Outside Click
+document.addEventListener("click", (e) => {
+  const menu = document.getElementById("dataset-dropdown-menu");
+  if (menu && menu.classList.contains("show") && !e.target.closest(".dropdown")) {
+    menu.classList.remove("show");
+  }
+});
+
+// Close Modals & Dropdowns on Pressing ESC Key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" || e.keyCode === 27) {
+    // 1. Close Cyber Confirm Modal
+    const confirmModal = document.getElementById("cyber-confirm-modal");
+    if (confirmModal && confirmModal.classList.contains("active")) {
+      closeCyberConfirm(false);
+      return;
+    }
+
+    // 2. Close Uploaded Files Tracker Modal
+    const filesModal = document.getElementById("uploaded-files-modal");
+    if (filesModal && filesModal.classList.contains("active")) {
+      filesModal.classList.remove("active");
+      return;
+    }
+
+    // 3. Close Comparison Modal
+    const compareModal = document.getElementById("comparison-modal");
+    if (compareModal && compareModal.classList.contains("active")) {
+      compareModal.classList.remove("active");
+      return;
+    }
+
+    // 4. Close Dataset Dropdown Menu
+    const dropMenu = document.getElementById("dataset-dropdown-menu");
+    if (dropMenu && dropMenu.classList.contains("show")) {
+      dropMenu.classList.remove("show");
+      return;
+    }
+  }
+});
+
+// Modern Glassmorphic Toast Notification System
+function showToast(message, type = "info", title = "") {
+  let container = document.getElementById("toast-container");
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "toast-container";
+    document.body.appendChild(container);
+  }
+
+  const icons = {
+    success: "fa-circle-check",
+    info: "fa-circle-info",
+    warning: "fa-triangle-exclamation",
+    error: "fa-circle-xmark"
+  };
+
+  const titles = {
+    success: title || "Success",
+    info: title || "Notice",
+    warning: title || "Warning",
+    error: title || "Error"
+  };
+
+  const toast = document.createElement("div");
+  toast.className = `toast-card toast-${type}`;
+  toast.innerHTML = `
+    <div class="toast-icon"><i class="fa-solid ${icons[type] || icons.info}"></i></div>
+    <div class="toast-content">
+      <div class="toast-title">${titles[type]}</div>
+      <div class="toast-message">${message}</div>
+    </div>
+    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+    <div class="toast-progress"></div>
+  `;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add("toast-fadeOut");
+    setTimeout(() => {
+      if (toast.parentElement) toast.remove();
+    }, 300);
+  }, 4000);
+}
+
+// Custom Modern Promise-Based Confirmation Dialog
+let cyberConfirmResolver = null;
+
+function showConfirm(message, title = "Confirm Action", confirmBtnText = "Confirm Deletion") {
+  return new Promise((resolve) => {
+    cyberConfirmResolver = resolve;
+    const modal = document.getElementById("cyber-confirm-modal");
+    document.getElementById("cyber-confirm-title").innerText = title;
+    document.getElementById("cyber-confirm-message").innerText = message;
+    document.getElementById("cyber-confirm-btn").innerText = confirmBtnText;
+
+    setTimeout(() => {
+      if (modal) modal.classList.add("active");
+    }, 40);
+  });
+}
+
+function closeCyberConfirm(result) {
+  const modal = document.getElementById("cyber-confirm-modal");
+  if (modal) modal.classList.remove("active");
+  if (cyberConfirmResolver) {
+    cyberConfirmResolver(result);
+    cyberConfirmResolver = null;
+  }
 }
 
 // Initial Boot
 document.addEventListener("DOMContentLoaded", () => {
   fetchLeaderboard();
+  fetchUploadedFiles();
 });
